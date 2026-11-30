@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>管理后台 · 智慧零售交付月报看板</title>
+<script src="data.js"></script>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body { font-family:"PingFang SC","Microsoft YaHei",Arial,sans-serif; background:#f0f2f5; color:#1f2329; font-size:14px; }
+button { font-family:inherit; }
+.topbar { background:#fff; color:#0F172A; padding:14px 28px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:50; border-bottom:1px solid #E2E8F0; box-shadow:0 2px 12px rgba(15,23,42,.05); }
+.topbar h1 { font-size:17px; font-weight:800; color:#0F2A5F; letter-spacing:.5px; }
+.topbar .acts { display:flex; gap:10px; }
+.btn { border:none; border-radius:6px; padding:8px 18px; font-size:13.5px; cursor:pointer; font-weight:600; }
+.btn-p { background:#fff; color:#0F2A5F; border:1px solid #C6D2E4; }
+.btn-s { background:#2563EB; color:#fff; }
+.btn-s:hover { background:#1D4ED8; }
+.btn-d { background:#e5484d; color:#fff; }
+.btn-g { background:#e8edf5; color:#333; }
+.btn:hover { opacity:.88; }
+.wrap { max-width:1500px; margin:0 auto; padding:18px 20px 80px; }
+.guide { background:#fffbe8; border:1px solid #ffe58f; border-radius:8px; padding:12px 16px; font-size:12.5px; line-height:1.9; margin-bottom:16px; color:#614700; }
+.guide b { color:#874d00; }
+.layout { display:flex; gap:16px; align-items:flex-start; }
+.tree { width:280px; min-width:280px; background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(31,35,41,.08); padding:10px; position:sticky; top:76px; max-height:calc(100vh - 96px); overflow:auto; }
+.tree h4 { font-size:12px; color:#8a919f; padding:6px 8px 4px; font-weight:600; }
+.tree-item { padding:6px 10px; border-radius:6px; cursor:pointer; font-size:13px; color:#333; margin:1px 0; }
+.tree-item:hover { background:#F5F7FA; }
+.tree-item.on { background:#0F2A5F; color:#fff; font-weight:600; }
+.tree-item .badge { font-size:10px; background:rgba(0,0,0,.08); border-radius:3px; padding:1px 5px; margin-left:6px; }
+.tree-item.on .badge { background:rgba(255,255,255,.25); }
+.editor { flex:1; min-width:0; background:#fff; border-radius:10px; box-shadow:0 1px 4px rgba(31,35,41,.08); padding:18px 20px; }
+.ed-title { font-size:16px; font-weight:700; color:#111827; margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid #eef0f4; }
+.ed-tip { font-size:12px; color:#8a919f; margin-bottom:14px; line-height:1.8; }
+textarea { width:100%; min-height:150px; border:1px solid #d0d6e0; border-radius:8px; padding:10px 12px; font-size:13px; line-height:1.8; font-family:inherit; resize:vertical; }
+textarea:focus { outline:none; border-color:#2563EB; }
+.field { margin-bottom:16px; }
+.field label { display:block; font-size:12.5px; font-weight:700; color:#444; margin-bottom:6px; }
+.tblwrap { overflow:auto; border:1px solid #e4e8ef; border-radius:8px; max-height:70vh; }
+table.et { border-collapse:collapse; font-size:12px; width:100%; }
+table.et td { border:1px solid #d8dee9; padding:9px 12px; vertical-align:top; line-height:1.7; cursor:pointer; min-width:60px; font-size:12.5px; }
+table.et td:hover { background:#F0F5FF; }
+table.et td.hasmod { background:#fffdf2; }
+.small { font-size:11px; color:#8a919f; }
+/* 弹窗 */
+.mask { display:none; position:fixed; left:0; top:0; right:0; bottom:0; background:rgba(9,30,66,.45); z-index:200; }
+.mask.show { display:flex; align-items:center; justify-content:center; }
+.modal { width:640px; max-width:94vw; max-height:88vh; overflow:auto; background:#fff; border-radius:12px; padding:20px 22px; box-shadow:0 12px 40px rgba(0,0,0,.25); }
+.modal h3 { font-size:15px; color:#111827; margin-bottom:12px; }
+.modal .row { margin-bottom:12px; }
+.modal .row label { display:block; font-size:12px; font-weight:700; margin-bottom:5px; color:#555; }
+.modal textarea { min-height:140px; }
+.modal .opts { display:flex; gap:18px; flex-wrap:wrap; align-items:center; }
+.modal select, .modal input[type=text] { border:1px solid #d0d6e0; border-radius:6px; padding:6px 10px; font-size:13px; }
+.modal .foot { display:flex; justify-content:flex-end; gap:10px; margin-top:8px; }
+.colorprev { display:inline-block; width:54px; height:20px; border:1px solid #ccc; border-radius:4px; vertical-align:middle; }
+.saved-tip { position:fixed; top:70px; right:20px; background:#059669; color:#fff; padding:11px 22px; border-radius:10px; font-size:13px; font-weight:600; display:none; z-index:300; box-shadow:0 6px 20px rgba(0,0,0,.28); max-width:420px; line-height:1.6; }
+.kvrow { display:flex; gap:10px; margin-bottom:10px; flex-wrap:wrap; }
+.kvrow input[type=text] { flex:1; min-width:200px; border:1px solid #d0d6e0; border-radius:6px; padding:8px 10px; font-size:13px; }
+</style>
+</head>
+<body>
+
+<div id="modeBanner" style="display:none;background:#FFF7E6;border-bottom:1px solid #FFE1A8;color:#8A5B00;padding:10px 24px;font-size:13px;line-height:1.7;">
+  ⚠ 当前为<b>本地文件模式</b>：保存只存在浏览器本地，<b>不会写入 data.js</b>，正式看板也无法自动同步，PPT 导入功能不可用。<br>
+  请双击看板文件夹中的「<b>启动看板.command</b>」启动服务后，在浏览器地址栏访问 <b>http://127.0.0.1:8737/admin.html</b> 再操作。
+</div>
+
+<div class="topbar">
+  <h1>⚙ 管理后台 ｜ 智慧零售交付月报看板</h1>
+  <div class="acts">
+    <button class="btn btn-p" onclick="backToDash()">← 返回正式看板</button>
+    <button class="btn btn-g" onclick="viewDash()">👁 新窗口预览</button>
+    <button class="btn btn-p" onclick="openImport()">📥 导入新版PPT</button>
+    <button class="btn btn-p" onclick="exportData()">⬇ 导出 data.js</button>
+    <button class="btn btn-s" onclick="saveAll()">💾 保存全部修改</button>
+    <button class="btn btn-d" onclick="resetAll()">↺ 重置</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="guide">
+    <b>使用说明：</b>① 本后台用于<b>修改看板内容</b>（标题、说明文字、表格数据、颜色标注），呈现模板不会变化——修改后点击右上角「保存全部修改」，正式看板约 3 秒内自动刷新。推荐<b>双击看板文件夹中的「启动看板.command」</b>在本机服务模式下使用；② 表格单元格<b>点击即弹出编辑框</b>，可修改文字、颜色（保持 PPT 原有蓝/红/黄等标注）、加粗、背景色；③ <b>月度更新推荐用「导入新版PPT」</b>：上传新版月报 PPT 后自动解析并更新全部表格数据与说明文字（<b>看板模板、表格样式、底色、布局完全不变</b>，只有文字、数据和文字颜色跟随 PPT 更新），导入前自动备份；④ 「导出 data.js」可将修改固化成新的数据文件（用于归档或分享）。
+  </div>
+
+  <div class="layout">
+    <div class="tree" id="tree"></div>
+    <div class="editor" id="editor"></div>
+  </div>
+</div>
+
+<div class="mask" id="mask">
+  <div class="modal">
+    <h3 id="mTitle">编辑单元格</h3>
+    <div class="row"><label>文字内容（支持换行）</label><textarea id="mText"></textarea></div>
+    <div class="row"><label>样式</label>
+      <div class="opts">
+        <span>文字颜色 <select id="mColor"></select></span>
+        <span>背景色 <select id="mBg"></select></span>
+        <label style="font-weight:400;font-size:13px;"><input type="checkbox" id="mBold"> 加粗</label>
+        <span>预览 <span class="colorprev" id="mPrev"></span></span>
+      </div>
+    </div>
+    <div class="foot">
+      <button class="btn btn-g" onclick="closeModal()">取消</button>
+      <button class="btn btn-s" onclick="applyCell()">确定</button>
+    </div>
+  </div>
+</div>
+<div class="saved-tip" id="savedTip">✔ 已保存，刷新 index.html 即可看到更新</div>
+
+<div class="mask" id="importMask">
+  <div class="modal" style="width:720px;">
+    <h3>📥 导入新版PPT（月度数据更新）</h3>
+    <div class="row" style="background:#F5F8FF;border:1px solid #DCE6F8;border-radius:8px;padding:10px 14px;font-size:12.5px;line-height:1.9;color:#33445C;">
+      <b>导入规则（模板已固化）：</b><br>
+      ✔ 自动更新：全部表格的<b>文字与数据</b>、说明文字（含段落的<b>删除与新增</b>）、<b>文字/数字的颜色标注</b>（红字缺口、蓝字标注等）<br>
+      ✘ 保持不变：看板布局与模板、表格结构、表头样式（深蓝底白字）、底色、行列合并<br>
+      ⚠ 导入前会自动备份当前数据；表格行增删与整块说明的删除会在报告中提示，需人工在后台确认
+    </div>
+    <div class="row">
+      <label>选择新版月报 PPT 文件（.pptx）</label>
+      <input type="file" id="impFile" accept=".pptx" style="width:100%;border:1px solid #d0d6e0;border-radius:6px;padding:8px 10px;font-size:13px;background:#fff;">
+    </div>
+    <div id="impStatus" style="font-size:13px;line-height:1.9;min-height:24px;color:#555;"></div>
+    <div class="foot">
+      <button class="btn btn-g" onclick="closeImport()">关闭</button>
+      <button class="btn btn-s" id="impBtn" onclick="doImport()">开始导入</button>
+      <button class="btn btn-s" id="impReload" style="display:none;" onclick="location.reload()">刷新后台载入新数据</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= ES5 管理后台 ================= */
+var PALETTE = ["", "000000", "2972F4", "1450B8", "FF0000", "C00000", "FFC000", "319B62", "9A38D7", "595959", "0060F0", "ED7D31", "FFFFFF", "E5EFFF", "C7DCFF", "99BEFF", "C3EAD5", "F2F2F2", "306AFF", "6587FF", "2F5597", "4472C4", "EEF3FC", "5C90F7", "CFD5EA", "EEF3FE", "eaebf5", "cfd5ea", "FFDCC4", "F88825", "277C4F"];
+var D = null;          /* 工作副本 */
+function cellView(cell) { return [cell.bg || null, cell.c || null, !!cell.b]; }
+var dirty = false;
+var sel = null;        /* {type,tabIdx,subIdx,blockIdx,custIdx?,tblIdx?} */
+var editCell = null;   /* {tblObj, key} */
+
+function el(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+function loadData() {
+    var base = window.DASH_DATA;
+    try {
+        if (CAN_STORE && localStorage.getItem("DASH_OVERRIDE")) {
+            var ov = JSON.parse(localStorage.getItem("DASH_OVERRIDE"));
+            if (ov && ov.tabs) return ov;
+        }
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(base));
+}
+
+/* ---------- 树 ---------- */
+function blockLabel(b) {
+    if (b.type === "table") return b.title || "表格";
+    if (b.type === "note") return (b.style === "foot" ? "备注说明" : "说明文字");
+    if (b.type === "media") return "配图";
+    if (b.type === "compOverview") return "合规风险总览";
+    if (b.type === "compDetail") return "合规风险明细";
+    if (b.type === "aiQuad") return "AI专项总览";
+    if (b.type === "skills") return "已落地Skill";
+    if (b.type === "panshi") return "AI应用规划";
+    if (b.type === "dfi") return "DFI项目AI应用";
+    if (b.type === "fila") return "FILA BI工具";
+    if (b.type === "miniapp") return "小程序开发实践";
+    return b.type;
+}
+
+function renderTree() {
+    var h = "", i, j, k, tab, sub;
+    /* meta */
+    h += '<h4>基本信息</h4><div class="tree-item" data-sel="meta">标题 / 日期 / 数据截止</div>';
+    for (i = 0; i < D.tabs.length; i++) {
+        tab = D.tabs[i];
+        h += '<h4>' + esc(tab.name) + "</h4>";
+        if (tab.subs) {
+            for (j = 0; j < tab.subs.length; j++) {
+                sub = tab.subs[j];
+                h += '<div class="tree-item" data-sel="sub:' + i + ":" + j + '">' + esc(sub.name);
+                if (sub.blocks) h += '<span class="badge">' + sub.blocks.length + "块</span>";
+                h += "</div>";
+            }
+        }
+        if (tab.groups) {
+            for (j = 0; j < tab.groups.length; j++) {
+                for (k = 0; k < tab.groups[j].customers.length; k++) {
+                    h += '<div class="tree-item" data-sel="cust:' + i + ":" + j + ":" + k + '">' + esc(tab.groups[j].name) + " · " + esc(tab.groups[j].customers[k].name) + "</div>";
+                }
+            }
+        }
+    }
+    el("tree").innerHTML = h;
+    var items = el("tree").getElementsByTagName("div"), n;
+    for (n = 0; n < items.length; n++) {
+        items[n].onclick = function () { pick(this.getAttribute("data-sel")); };
+    }
+}
+
+function pick(selStr) {
+    if (dirty && !confirm("当前有未保存的编辑，切换将丢失，确定？")) return;
+    var p = selStr.split(":");
+    if (p[0] === "meta") sel = { type: "meta" };
+    else if (p[0] === "sub") sel = { type: "sub", tabIdx: +p[1], subIdx: +p[2] };
+    else if (p[0] === "cust") sel = { type: "cust", tabIdx: +p[1], gIdx: +p[2], cIdx: +p[3] };
+    renderEditor();
+}
+
+/* ---------- 编辑器 ---------- */
+function renderEditor() {
+    var items = el("tree").getElementsByTagName("div"), i;
+    for (i = 0; i < items.length; i++) items[i].className = "tree-item";
+    var h = "";
+    if (sel.type === "meta") {
+        h = '<div class="ed-title">基本信息</div><div class="ed-tip">看板顶部显示的标题、日期、汇报人与数据截止日期。</div>' +
+            '<div class="field"><label>看板主标题</label><input type="text" id="f_title" value="' + esc(D.meta.title) + '" oninput="metaSet(\'title\',this.value)"></div>' +
+            '<div class="field"><label>副标题</label><input type="text" id="f_sub" value="' + esc(D.meta.subtitle || "") + '" oninput="metaSet(\'subtitle\',this.value)"></div>' +
+            '<div class="kvrow"><input type="text" value="' + esc(D.meta.date) + '" oninput="metaSet(\'date\',this.value)" placeholder="2026.12">' +
+            '<input type="text" value="' + esc(D.meta.reporter || "") + '" oninput="metaSet(\'reporter\',this.value)" placeholder="汇报人">' +
+            '<input type="text" value="' + esc(D.meta.asOf || "") + '" oninput="metaSet(\'asOf\',this.value)" placeholder="数据截止：xxxx-xx-xx"></div>';
+    } else if (sel.type === "sub") {
+        var sub = D.tabs[sel.tabIdx].subs[sel.subIdx];
+        h = '<div class="ed-title">' + esc(D.tabs[sel.tabIdx].name) + " ｜ " + esc(sub.name) + "</div>" +
+            '<div class="ed-tip">下方为本小节全部内容块。「说明文字」可直接修改；表格<b>点击单元格</b>进行编辑（文字 / 颜色 / 加粗 / 背景，保持 PPT 原有标注样式）。</div>';
+        for (var bi = 0; bi < sub.blocks.length; bi++) {
+            var b = sub.blocks[bi];
+            h += '<div class="field">';
+            if (b.type === "note") {
+                h += '<label>' + (bi + 1) + ". 说明文字" + (b.style === "foot" ? "（备注）" : "") + '</label>' +
+                     '<textarea oninput="noteSet(' + sel.tabIdx + "," + sel.subIdx + "," + bi + ',this.value)">' + esc(b.text) + "</textarea>";
+            } else if (b.type === "table") {
+                h += '<label>' + (bi + 1) + ". 表格：" + esc(b.title) + (b.asOf ? "（含数据截止角标）" : "") + '</label>' + renderETable(b.table, "sub", sel.tabIdx, sel.subIdx, bi);
+            } else if (b.type === "media") {
+                h += "<label>" + (bi + 1) + ". 配图（" + b.items.length + " 张，如需更换图片请替换 media/ 目录下同名文件）</label>";
+            } else {
+                h += '<label>' + (bi + 1) + ". " + esc(blockLabel(b)) + "（内容较复杂，建议通过更新 data.js 或联系 WorkBuddy 修改）</label>";
+            }
+            h += "</div>";
+        }
+    } else if (sel.type === "cust") {
+        var cust = D.tabs[sel.tabIdx].groups[sel.gIdx].customers[sel.cIdx];
+        h = '<div class="ed-title">' + esc(cust.name) + " · 战略客户表</div>" +
+            '<div class="ed-tip">保持 PPT 原表结构，<b>点击单元格</b>编辑内容。</div>';
+        for (var t = 0; t < cust.tables.length; t++) {
+            h += '<div class="field"><label>' + esc(cust.tables[t].title) + "</label>" +
+                 renderETable(cust.tables[t].table, "cust", sel.tabIdx, sel.gIdx, sel.cIdx, t) + "</div>";
+        }
+    }
+    el("editor").innerHTML = h;
+}
+
+function metaSet(k, v) { D.meta[k] = v; dirty = true; }
+var noteRichWarned = {};
+function noteSet(ti, si, bi, v) {
+    var b = D.tabs[ti].subs[si].blocks[bi];
+    var wk = ti + "_" + si + "_" + bi;
+    /* 富文本保护：编辑含PPT原色标注的说明，确认后降级纯文本 */
+    if ((b.rich || b.introRich) && !noteRichWarned[wk]) {
+        if (confirm("该说明含PPT原色标注（红/蓝等富文本）。继续编辑保存后将以纯文本呈现，颜色标注会丢失。确定继续？")) {
+            noteRichWarned[wk] = true;
+            delete b.rich; delete b.introRich;
+        } else { return; }
+    }
+    b.text = v; dirty = true;
+}
+
+function renderETable(tbl, kind, a, b, c, d) {
+    var h = '<div class="tblwrap"><table class="et"><tbody>', r, cc, key, cell;
+    for (r = 0; r < tbl.nrows; r++) {
+        h += "<tr>";
+        for (cc = 0; cc < tbl.ncols; cc++) {
+            key = r + "," + cc;
+            cell = tbl.cells[key];
+            if (!cell) continue;
+            var view = cellView(cell);
+            var rs = cell.rs || 1, cs = cell.cs || 1;
+            h += '<td' + (rs > 1 ? ' rowspan="' + rs + '"' : "") + (cs > 1 ? ' colspan="' + cs + '"' : "") +
+                 ' style="' + (view[0] ? "background:#" + view[0] + ";" : "") + (view[1] ? "color:#" + view[1] + ";" : "") + (view[2] ? "font-weight:700;" : "") +
+                 '" onclick="editCellAt(\'' + kind + "'," + a + "," + b + "," + c + "," + (d === undefined ? -1 : d) + ",'" + key + '\')" class="' + (cell.t && cell.t.length > 120 ? "hasmod" : "") + '">' +
+                 esc(cell.t).replace(/\n/g, "⏎") + "</td>";
+        }
+        h += "</tr>";
+    }
+    return h + "</tbody></table></div>";
+}
+
+function findTableObj(kind, a, b, c, d) {
+    if (kind === "sub") return D.tabs[a].subs[b].blocks[c].table;
+    return D.tabs[a].groups[b].customers[c].tables[d].table;
+}
+
+function editCellAt(kind, a, b, c, d, key) {
+    var tbl = findTableObj(kind, a, b, c, d);
+    var cell = tbl.cells[key];
+    if (!cell) return;
+    editCell = { tbl: tbl, key: key };
+    el("mTitle").innerHTML = "编辑单元格（" + key.replace(",", " 行 ") + " 列）";
+    el("mText").value = cell.t || "";
+    el("mBold").checked = !!cell.b;
+    fillSel(el("mColor"), cell.c || "");
+    fillSel(el("mBg"), cell.bg || "");
+    updatePrev();
+    el("mask").className = "mask show";
+}
+function fillSel(sel, val) {
+    var h = '<option value="">（默认）</option>', i;
+    for (i = 0; i < PALETTE.length; i++) {
+        if (!PALETTE[i]) continue;
+        h += '<option value="' + PALETTE[i] + '"' + (PALETTE[i].toLowerCase() === String(val).toLowerCase() ? " selected" : "") + ">#" + PALETTE[i] + "</option>";
+    }
+    if (val && PALETTE.join(",").toLowerCase().indexOf(String(val).toLowerCase()) < 0) {
+        h += '<option value="' + val + '" selected>#' + val + "（自定义）</option>";
+    }
+    sel.innerHTML = h;
+}
+function updatePrev() {
+    var p = el("mPrev");
+    p.style.background = el("mBg").value ? "#" + el("mBg").value : "#fff";
+    p.style.color = el("mColor").value ? "#" + el("mColor").value : "#333";
+    p.style.fontWeight = el("mBold").checked ? "700" : "400";
+}
+el("mColor") && (el("mColor").onchange = updatePrev);
+el("mBg") && (el("mBg").onchange = updatePrev);
+el("mBold") && (el("mBold").onchange = updatePrev);
+
+function applyCell() {
+    if (!editCell) return;
+    var cell = editCell.tbl.cells[editCell.key];
+    cell.t = el("mText").value;
+    cell.b = el("mBold").checked ? 1 : undefined;
+    cell.c = el("mColor").value || undefined;
+    cell.bg = el("mBg").value || undefined;
+    /* 清掉富文本片段（手动编辑后按纯文本处理） */
+    if (cell.segs) {
+        if (confirm("该单元格含多色混排（富文本），手动保存后将以纯文本+统一颜色呈现。继续？")) cell.segs = undefined;
+        else return;
+    }
+    dirty = true;
+    closeModal();
+    renderEditor();
+}
+function closeModal() { el("mask").className = "mask"; editCell = null; }
+el("mask") && (el("mask").onclick = function (e) { if (e.target === el("mask")) closeModal(); });
+
+/* ---------- 保存 / 导出 / 重置 ---------- */
+function storageAvailable() {
+    try { var k = "__dash_t"; localStorage.setItem(k, "1"); localStorage.removeItem(k); return true; }
+    catch (e) { return false; }
+}
+var CAN_STORE = storageAvailable();
+
+/* ---------- 数据版本跟踪（乐观锁：防止过期后台覆盖导入结果） ---------- */
+var DATA_MT = null;
+function fetchMT() {
+    try {
+        var x = new XMLHttpRequest();
+        x.open("GET", "/api/mtime?t=" + new Date().getTime(), true);
+        x.onreadystatechange = function () {
+            if (x.readyState !== 4 || x.status !== 200) return;
+            try { DATA_MT = JSON.parse(x.responseText).mtime; } catch (e) {}
+        };
+        x.onerror = function () {};
+        x.send(null);
+    } catch (e) {}
+}
+/* 从服务端重新载入最新 data.js（导入成功后调用，避免后台内存数据过期） */
+function reloadDataFromServer() {
+    try {
+        var x = new XMLHttpRequest();
+        x.open("GET", "data.js?t=" + new Date().getTime(), true);
+        x.onreadystatechange = function () {
+            if (x.readyState !== 4 || x.status !== 200) return;
+            try {
+                var m = /var DASH_DATA = (\{.*\});\s*$/.exec(x.responseText);
+                if (!m) return;
+                window.DASH_DATA = JSON.parse(m[1]);
+                D = JSON.parse(JSON.stringify(window.DASH_DATA));
+                sel = null; editCell = null; dirty = false;
+                renderTree();
+                renderEditor();
+                fetchMT();
+            } catch (e) {}
+        };
+        x.onerror = function () {};
+        x.send(null);
+    } catch (e) {}
+}
+
+/* 第一优先：本地服务模式 —— 保存直接写入 data.js（正式看板刷新即同步） */
+function saveToServer() {
+    var xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/save", true);
+    xhr.setRequestHeader("Content-Type", "application/json; charset=utf-8");
+    if (DATA_MT) xhr.setRequestHeader("X-Base-Mtime", DATA_MT);
+    xhr.onreadystatechange = function () {
+        if (xhr.readyState !== 4) return;
+        if (xhr.status === 200) {
+            try { if (CAN_STORE) localStorage.removeItem("DASH_OVERRIDE"); } catch (e) {}
+            dirty = false;
+            fetchMT();
+            showTip("✔ 已保存并写入 data.js，正式看板将自动刷新（约3秒内）", 3200);
+        } else if (xhr.status === 409) {
+            /* 数据已被导入PPT等操作更新：拦截保存，引导刷新 */
+            if (confirm("数据已通过「导入新版PPT」更新过，直接保存会覆盖导入结果，本次保存已被拦截。\n\n点「确定」立即刷新载入最新数据（未保存的编辑将丢失），\n点「取消」保留当前编辑（请自行核对后再操作）。")) {
+                location.reload();
+            } else {
+                showTip("⚠ 保存被拦截：当前编辑基于旧数据，刷新页面可载入最新数据", 6000);
+            }
+        } else {
+            saveLocal();
+        }
+    };
+    xhr.onerror = function () { saveLocal(); };
+    try {
+        xhr.send(JSON.stringify(D));
+    } catch (e) {
+        saveLocal();
+    }
+}
+/* 第二优先：localStorage（本地 file:// 打开时有效） */
+function saveLocal() {
+    if (CAN_STORE) {
+        try {
+            localStorage.setItem("DASH_OVERRIDE", JSON.stringify(D));
+            dirty = false;
+            showTip("✔ 已保存（本地缓存），刷新正式看板即可同步", 3200);
+            return;
+        } catch (ex) {}
+    }
+    /* 第三兜底：沙盒环境 —— 导出 data.js */
+    exportData();
+    alert("当前预览环境不支持本地存储，已自动为您导出最新 data.js。\n\n完成更新：用下载的 data.js 替换看板文件夹中的同名文件，重新打开 index.html 即可生效。\n\n推荐：双击看板文件夹中的「启动看板.command」，在本机服务模式下打开，后台保存即可实时同步正式看板。");
+}
+function showTip(msg, ms) {
+    var tip = el("savedTip");
+    tip.innerHTML = msg;
+    tip.style.display = "block";
+    if (showTip._t) clearTimeout(showTip._t);
+    showTip._t = setTimeout(function () { tip.style.display = "none"; }, ms || 2600);
+}
+function saveAll() { saveToServer(); }
+function exportData() {
+    var blob = new Blob(["var DASH_DATA = " + JSON.stringify(D, null, 1) + ";\n"], { type: "application/javascript" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "data.js";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+}
+function resetAll() {
+    if (!confirm("确定放弃全部本地修改，恢复到 data.js 原始内容？")) return;
+    try { if (CAN_STORE) localStorage.removeItem("DASH_OVERRIDE"); } catch (e) {}
+    D = loadData();
+    dirty = false;
+    renderTree();
+    renderEditor();
+    alert("已重置为 data.js 原始内容。");
+}
+function viewDash() { window.open("index.html", "_blank"); }
+function backToDash() { window.location.href = "index.html"; }
+
+/* ---------- 导入新版 PPT ---------- */
+function openImport() {
+    if (dirty && !confirm("当前有未保存的编辑。导入新版PPT后将以新数据为准，未保存的编辑会丢失。仍要继续？")) return;
+    el("impStatus").innerHTML = "";
+    el("impFile").value = "";
+    el("impBtn").disabled = false;
+    el("impBtn").style.display = "";
+    el("impReload").style.display = "none";
+    el("importMask").className = "mask show";
+}
+function closeImport() { el("importMask").className = "mask"; }
+el("importMask") && (el("importMask").onclick = function (e) { if (e.target === el("importMask")) closeImport(); });
+
+function doImport() {
+    var f = el("impFile").files && el("impFile").files[0];
+    if (!f) { alert("请先选择新版月报的 .pptx 文件"); return; }
+    if (!/\.pptx$/i.test(f.name)) { alert("请选择 PowerPoint 文件（.pptx 格式）"); return; }
+    el("impBtn").disabled = true;
+    el("impStatus").innerHTML = "⏳ 正在上传并解析（约需十几秒，请勿关闭窗口）…";
+    var xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/import", true);
+    xhr.setRequestHeader("Content-Type", "application/octet-stream");
+    xhr.setRequestHeader("X-Filename", encodeURIComponent(f.name));
+    xhr.onreadystatechange = function () {
+        if (xhr.readyState !== 4) return;
+        el("impBtn").disabled = false;
+        if (xhr.status === 200) {
+            var rpt = null;
+            try { rpt = JSON.parse(xhr.responseText); } catch (e) {}
+            if (rpt && rpt.ok) renderImportReport(rpt);
+            else el("impStatus").innerHTML = '<span style="color:#e5484d;">导入失败：' + esc(rpt && rpt.error ? rpt.error : "未知错误") + "</span>";
+        } else if (xhr.status === 500) {
+            var e5 = null;
+            try { e5 = JSON.parse(xhr.responseText); } catch (e) {}
+            el("impStatus").innerHTML = '<span style="color:#e5484d;">导入失败：' + esc(e5 && e5.error ? e5.error : xhr.responseText || "服务器错误") + "</span>";
+        } else {
+            el("impStatus").innerHTML = '<span style="color:#e5484d;">导入失败（HTTP ' + xhr.status + "）。</span>请确认已通过「启动看板.command」启动服务，并从 http://127.0.0.1:8737/admin.html 打开本页。";
+        }
+    };
+    xhr.onerror = function () {
+        el("impBtn").disabled = false;
+        el("impStatus").innerHTML = '<span style="color:#e5484d;">无法连接本地服务。</span>请双击看板文件夹中的「启动看板.command」启动服务后，通过 http://127.0.0.1:8737/admin.html 使用导入功能。';
+    };
+    try { xhr.send(f); } catch (e) {
+        el("impBtn").disabled = false;
+        el("impStatus").innerHTML = '<span style="color:#e5484d;">发送失败：' + esc(e.message || e) + "</span>";
+    }
+}
+
+function renderImportReport(rpt) {
+    var s = rpt.summary || {}, h = "", i, list;
+    h += '<div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:8px;padding:12px 16px;margin-bottom:10px;">';
+    h += '<div style="font-size:15px;font-weight:700;color:#065F46;margin-bottom:6px;">✔ 导入完成，正式看板已自动刷新</div>';
+    h += '<div style="font-size:12.5px;line-height:2;color:#064E3B;">';
+    h += "共解析 <b>" + esc(rpt.slides || "?") + "</b> 页 ｜ 更新表格 <b>" + (s.tablesUpdated || 0) + "</b> 张";
+    h += " ｜ 单元格文字更新 <b>" + (s.cellTextChanges || 0) + "</b> 处、颜色更新 <b>" + (s.cellColorChanges || 0) + "</b> 处";
+    h += "<br>说明文字更新 <b>" + (s.notesChanged || 0) + "</b> 处 ｜ 需关注提示 <b>" + (s.warnings || 0) + "</b> 条";
+    if (rpt.backup) h += "<br>已自动备份原数据：<b>" + esc(rpt.backup) + "</b>（如需回滚，用该文件替换 data.js 即可）";
+    h += "</div></div>";
+    /* 有变更/有警告/有增删的条目 */
+    var rows = [];
+    list = rpt.tables || [];
+    for (i = 0; i < list.length; i++) {
+        if (list[i].textChanges || list[i].colorChanges || list[i].warning) rows.push(list[i]);
+    }
+    list = rpt.notes || [];
+    for (i = 0; i < list.length; i++) {
+        if (list[i].textChanges || list[i].colorChanges || list[i].warning || list[i].deleted || list[i].added) rows.push(list[i]);
+    }
+    if (rows.length) {
+        h += '<div style="max-height:220px;overflow:auto;border:1px solid #e4e8ef;border-radius:8px;">';
+        h += '<table class="et"><tbody>';
+        for (i = 0; i < rows.length; i++) {
+            var r = rows[i];
+            h += '<tr><td style="min-width:150px;"><b>' + esc(r.name || "") + "</b></td>";
+            h += '<td>文字 ' + (r.textChanges || 0) + " ｜ 颜色 " + (r.colorChanges || 0);
+            if (r.deleted) h += " ｜ <b style='color:#B91C1C;'>删 " + r.deleted + "</b>";
+            if (r.added) h += " ｜ <b style='color:#047857;'>增 " + r.added + "</b>";
+            h += "</td>";
+            var msg = r.warning || r.note || "已同步";
+            var col = r.warning ? "#B45309" : (r.note ? "#047857" : "#6B7280");
+            h += '<td style="color:' + col + ';">' + esc(msg) + "</td></tr>";
+        }
+        h += "</tbody></table></div>";
+    }
+    if (rpt.notice) h += '<div style="font-size:12px;color:#8a919f;margin-top:10px;line-height:1.8;">' + esc(rpt.notice) + "</div>";
+    h += '<div style="font-size:12.5px;color:#33445C;margin-top:8px;">后台编辑器已自动载入新数据，可直接继续编辑。</div>';
+    el("impStatus").innerHTML = h;
+    el("impBtn").style.display = "none";
+    el("impReload").style.display = "";
+    dirty = false;
+    reloadDataFromServer(); /* 立即刷新后台内存数据，杜绝"过期保存"覆盖导入结果 */
+}
+
+function init() {
+    D = loadData();
+    detectMode();
+    fetchMT(); /* 记录数据版本基线（保存乐观锁用） */
+    renderTree();
+    sel = { type: "meta" };
+    renderEditor();
+}
+/* 探测本地服务：失败则提示文件模式（保存不落盘） */
+function detectMode() {
+    try {
+        var xhr = new XMLHttpRequest();
+        xhr.open("GET", "/api/ping?t=" + new Date().getTime(), true);
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState !== 4) return;
+            if (xhr.status === 200) {
+                /* 服务在线：data.js 是唯一数据源，清除历史本地覆盖（DASH_OVERRIDE），
+                   防止后台读到旧覆盖数据后保存，把 data.js 回退成老版本 */
+                try {
+                    if (CAN_STORE && localStorage.getItem("DASH_OVERRIDE")) {
+                        localStorage.removeItem("DASH_OVERRIDE");
+                        D = JSON.parse(JSON.stringify(window.DASH_DATA)); /* 内存也换回服务端数据 */
+                        dirty = false;
+                        renderTree();
+                        renderEditor();
+                    }
+                } catch (e) {}
+            } else showModeBanner();
+        };
+        xhr.onerror = function () { showModeBanner(); };
+        xhr.send(null);
+    } catch (e) { showModeBanner(); }
+}
+function showModeBanner() {
+    try { var elb = document.getElementById("modeBanner"); if (elb) elb.style.display = "block"; } catch (e) {}
+}
+if (window.attachEvent) { window.attachEvent("onload", init); } else { window.addEventListener("load", init, false); }
+</script>
+</body>
+</html>

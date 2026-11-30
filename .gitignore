@@ -1,0 +1,7 @@
+# 数据备份链（本地回滚用，不随分享版分发）
+data.import-backup-*.js
+data.backup.*.js
+__pycache__/
+*.pyc
+.DS_Store
+.playwright-cli/

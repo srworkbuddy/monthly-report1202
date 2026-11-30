@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WorkBuddy · 项目交底邮件生成演示</title>
+<style>
+/* ============ WorkBuddy 设计令牌 ============ */
+:root{
+    --wb-brand:#3B5BFE; --wb-text:#1A1A1A; --wb-sub:#8A8F99;
+    --wb-border:#ECEEF1; --wb-bg:#F5F6F8; --wb-chat:#FFFFFF;
+    --wb-sidebar:#FAFAFA; --wb-userBubble:#EBE9F8;
+    --wb-success:#10B981; --wb-brandLight:#E8EDFF;
+    --shadow-bubble:0 1px 2px rgba(0,0,0,.04),0 3px 10px rgba(0,0,0,.05);
+    --shadow-soft:0 1px 2px rgba(0,0,0,.03),0 2px 6px rgba(0,0,0,.04);
+    --shadow-card:0 4px 16px rgba(0,0,0,.08);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+    font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Helvetica Neue',sans-serif;
+    background:var(--wb-bg);color:var(--wb-text);
+    overflow:hidden;font-size:13px;line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;border:none;background:none;cursor:pointer;color:inherit}
+.app{height:100vh;width:100vw;display:flex;flex-direction:column;background:var(--wb-bg)}
+
+/* ============ 顶部 Header ============ */
+.app-header{
+    height:48px;flex-shrink:0;background:#fff;border-bottom:1px solid var(--wb-border);
+    display:flex;align-items:center;padding:0 16px;gap:12px;
+    box-shadow:var(--shadow-soft);position:relative;z-index:10;
+}
+.hdr-brand{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.brand-logo{
+    width:24px;height:24px;border-radius:6px;
+    background:linear-gradient(135deg,#3B6FE0,#2C5BD2);
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-weight:700;font-size:13px;
+}
+.brand-name{font-size:13px;font-weight:600;color:var(--wb-text);line-height:1.2}
+.hdr-sep{color:var(--wb-border);margin:0 4px;font-size:14px}
+.hdr-demo{font-size:12.5px;color:var(--wb-sub)}
+.hdr-steps{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.step-pill{
+    display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;
+    font-size:12px;color:var(--wb-sub);transition:all .2s;cursor:pointer;white-space:nowrap;
+}
+.step-pill:hover{background:var(--wb-bg)}
+.step-pill.done{color:var(--wb-success)}
+.step-pill.cur{background:var(--wb-brandLight);color:var(--wb-brand);font-weight:500}
+.step-dot{
+    width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:10px;background:var(--wb-bg);color:var(--wb-sub);flex-shrink:0;
+}
+.step-pill.done .step-dot{background:rgba(16,185,129,.15);color:var(--wb-success)}
+.step-pill.cur .step-dot{background:var(--wb-brand);color:#fff}
+.hdr-progress{flex:1;min-width:60px;display:flex;align-items:center;gap:8px}
+.pbar{flex:1;height:6px;border-radius:99px;background:var(--wb-bg);overflow:hidden}
+.pbar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--wb-brand),#818CF8);transition:width .4s ease-out}
+.pnum{font-size:11.5px;color:var(--wb-sub);font-family:ui-monospace,Menlo,monospace;flex-shrink:0}
+.hdr-ctrl{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.btn-ctrl{
+    height:32px;padding:0 12px;display:flex;align-items:center;gap:6px;border-radius:8px;
+    font-size:12.5px;font-weight:500;transition:all .15s;
+}
+.btn-ctrl:disabled{opacity:.4;cursor:not-allowed}
+.btn-play{background:var(--wb-bg);color:var(--wb-text)}
+.btn-play:not(:disabled):hover{background:#EBEBEF}
+.btn-play.playing{background:var(--wb-brand);color:#fff}
+.btn-play.playing:not(:disabled):hover{opacity:.9}
+.btn-next{background:var(--wb-brand);color:#fff}
+.btn-next:not(:disabled):hover{opacity:.9}
+.btn-reset{width:32px;height:32px;border-radius:8px;color:var(--wb-sub);display:flex;align-items:center;justify-content:center;font-size:16px}
+.btn-reset:not(:disabled):hover{background:var(--wb-bg);color:var(--wb-text)}
+
+/* ============ 主体 ============ */
+.app-body{flex:1;min-height:0;display:flex}
+
+/* ============ 左侧边栏 ============ */
+.sidebar{
+    height:100%;width:208px;flex-shrink:0;background:#fff;
+    border-right:1px solid var(--wb-border);display:flex;flex-direction:column;
+    font-size:13px;color:var(--wb-text);user-select:none;
+}
+.sb-top{display:flex;align-items:center;padding:10px 12px 4px}
+.sb-lights{display:flex;gap:4px}
+.sb-lights span{width:10px;height:10px;border-radius:50%}
+.sb-lights .l1{background:#FF5F57}.sb-lights .l2{background:#FEBC2E}.sb-lights .l3{background:#28C840}
+.sb-spacer{flex:1}
+.sb-icons{display:flex;gap:2px}
+.sb-icons button{width:24px;height:24px;display:flex;align-items:center;justify-content:center;color:var(--wb-sub);border-radius:5px;font-size:13px}
+.sb-icons button:hover{color:var(--wb-text);background:var(--wb-bg)}
+.sb-ver{padding:0 12px 8px;font-size:11px;color:var(--wb-sub)}
+.sb-nav{padding:0 8px 8px;display:flex;flex-direction:column;gap:1px}
+.sb-nav-item{
+    width:100%;display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;
+    color:var(--wb-text);text-align:left;transition:background .15s;font-size:13px;
+}
+.sb-nav-item:hover{background:var(--wb-bg)}
+.sb-nav-item .ni{width:16px;height:16px;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--wb-sub);flex-shrink:0}
+.sb-nav-item .nl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-nav-item .beta{
+    margin-left:auto;font-size:9px;line-height:1;padding:2px 6px;border-radius:4px;
+    background:var(--wb-bg);color:var(--wb-sub);border:1px solid var(--wb-border);flex-shrink:0;
+}
+.sb-nav-item .hint{margin-left:auto;font-size:10px;color:rgba(138,143,153,.8);flex-shrink:0}
+.sb-chats{flex:1;min-height:0;overflow-y:auto;padding:0 8px 8px;display:flex;flex-direction:column;gap:1px}
+.sb-chat{
+    display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;
+    transition:all .15s;cursor:pointer;
+}
+.sb-chat:hover{background:var(--wb-bg)}
+.sb-chat.cur{background:var(--wb-brandLight);border-left:2px solid var(--wb-brand)}
+.sb-chat .cd{width:6px;height:6px;border-radius:50%;flex-shrink:0;background:var(--wb-success)}
+.sb-chat.cur .cd{background:var(--wb-brand)}
+.sb-chat .ct{flex:1;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-chat.cur .ct{color:var(--wb-brand);font-weight:500}
+.sb-chat .cm{font-size:10.5px;color:var(--wb-sub);flex-shrink:0}
+.sb-bottom{border-top:1px solid var(--wb-border);padding:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sb-bot-btn{display:flex;align-items:center;gap:5px;padding:4px 8px;border-radius:6px;font-size:12px;color:var(--wb-text)}
+.sb-bot-btn:hover{background:var(--wb-bg)}
+.sb-bot-btn.green{background:#10B981;color:#fff;font-weight:500;font-size:11px;padding:4px 8px}
+.sb-bot-btn.green:hover{opacity:.9}
+
+/* ============ 聊天主区 ============ */
+.chat-main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--wb-chat);position:relative}
+.chat-hdr{
+    height:44px;flex-shrink:0;background:var(--wb-sidebar);border-bottom:1px solid var(--wb-border);
+    display:flex;align-items:center;gap:8px;padding:0 16px;
+}
+.chat-hdr .dots{display:flex;gap:3px;align-items:center;flex-shrink:0}
+.chat-hdr .dots span{
+    display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:6px;font-size:11.5px;
+    color:var(--wb-sub);white-space:nowrap;
+}
+.chat-hdr .dots span.on{background:#fff;color:var(--wb-text);box-shadow:var(--shadow-soft);font-weight:500}
+.chat-hdr .c-sub{font-size:11px;color:var(--wb-sub);margin-left:auto;flex-shrink:0}
+.chat-scroll{flex:1;min-height:0;overflow-y:auto;padding:20px 24px 12px;scroll-behavior:smooth}
+.chat-scroll::-webkit-scrollbar{width:5px}
+.chat-scroll::-webkit-scrollbar-thumb{background:#D8DADE;border-radius:3px}
+.msg-list{max-width:800px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+
+/* ============ 欢迎主页 ============ */
+.welcome{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:60px 20px 40px;position:relative;overflow-y:auto;
+}
+.welcome-title{
+    font-size:36px;color:var(--wb-text);margin-bottom:32px;letter-spacing:-0.5px;
+    line-height:1.2;
+}
+.welcome-title .wb-name{font-weight:700}
+.welcome-title .wb-comma{font-weight:500;color:var(--wb-text);margin:0 1px}
+.welcome-title .wb-rest{font-weight:500;color:var(--wb-text)}
+.welcome-tabs{
+    display:flex;gap:4px;margin-bottom:28px;background:var(--wb-bg);
+    padding:4px;border-radius:99px;border:1px solid var(--wb-border);
+}
+.w-tab{
+    padding:7px 22px;border-radius:99px;font-size:14px;color:var(--wb-sub);
+    display:flex;align-items:center;gap:6px;transition:all .15s;cursor:pointer;
+}
+.w-tab:hover{color:var(--wb-text)}
+.w-tab.active{background:#fff;color:var(--wb-text);font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.w-tab-dot{width:6px;height:6px;border-radius:50%;background:var(--wb-text)}
+.welcome-cards{
+    display:flex;gap:24px;flex-wrap:wrap;justify-content:center;
+    max-width:780px;margin-bottom:36px;
+}
+.w-card{
+    display:flex;align-items:center;gap:6px;padding:0;
+    font-size:13.5px;cursor:pointer;color:var(--wb-text);
+}
+.w-card:hover{color:var(--wb-brand)}
+.w-card-icon{font-size:15px;display:inline-flex;align-items:center}
+.welcome-input-wrap{width:100%;max-width:780px}
+.welcome-input{
+    display:flex;align-items:center;gap:4px;
+    border:1px solid var(--wb-border);border-radius:16px;
+    padding:14px 16px;background:#fff;transition:all .15s;
+    box-shadow:0 1px 3px rgba(0,0,0,.03);
+}
+.wi-tool{
+    display:flex;align-items:center;gap:4px;color:var(--wb-sub);
+    font-size:13.5px;cursor:pointer;padding:5px 8px;border-radius:8px;
+    background:transparent;border:none;transition:all .15s;white-space:nowrap;
+}
+.wi-tool:hover{background:var(--wb-bg);color:var(--wb-text)}
+.wi-sep{color:rgba(138,143,153,.25);font-weight:300;padding:0 2px}
+.welcome-input-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.welcome-mcp{font-size:13px;color:var(--wb-brand);padding:4px 6px;cursor:pointer}
+.welcome-model{font-size:13px;color:var(--wb-sub);padding:4px 6px;cursor:pointer}
+.welcome-send{
+    width:36px;height:36px;border-radius:50%;background:#1A1A1A;color:#fff;
+    border:none;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;flex-shrink:0;transition:all .15s;font-size:15px;
+}
+.welcome-send:hover{background:#2d2d44;transform:scale(1.05)}
+.welcome-input-footer{
+    display:flex;align-items:center;gap:24px;
+    margin-top:12px;padding:0 4px;
+    justify-content:center;font-size:12.5px;color:var(--wb-sub);
+}
+.welcome-fbtn{display:flex;align-items:center;gap:6px;cursor:pointer}
+.welcome-fbtn:hover{color:var(--wb-text)}
+.wi-radio{width:12px;height:12px;border:1.5px solid #C0C0C5;border-radius:50%;display:inline-block}
+.wi-check{width:12px;height:12px;border:1.5px solid #C0C0C5;border-radius:3px;display:inline-block}
+.typing-cursor{
+    display:inline-block;width:2px;height:14px;background:var(--wb-brand);
+    margin-left:2px;animation:blink .7s infinite step-end;vertical-align:middle;
+}
+@keyframes blink{50%{opacity:0}}
+
+/* ============ 用户消息 ============ */
+.msg-user{display:flex;justify-content:flex-end;animation:msgIn .32s ease-out}
+@keyframes msgIn{from{opacity:0;transform:translate(10px,8px)}to{opacity:1;transform:translate(0,0)}}
+.msg-user .u-bubble{
+    max-width:78%;border-radius:16px 16px 4px 16px;background:var(--wb-userBubble);
+    color:var(--wb-text);padding:10px 14px;font-size:14px;line-height:1.6;
+    box-shadow:var(--shadow-bubble);white-space:pre-wrap;word-break:break-word;
+}
+.msg-user .u-share{
+    max-width:78%;border-radius:16px 16px 4px 16px;background:var(--wb-userBubble);
+    padding:12px 14px;box-shadow:var(--shadow-bubble);animation:msgIn .32s ease-out;
+}
+.u-share-row{display:flex;align-items:flex-start;gap:10px}
+.u-share-icon{
+    width:36px;height:36px;border-radius:8px;background:#fff;border:1px solid var(--wb-border);
+    display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;
+}
+.u-share-name{font-size:13.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:320px}
+.u-share-meta{font-size:12px;color:var(--wb-sub);margin-top:2px}
+.u-share-status{margin-top:8px;display:flex;align-items:center;gap:6px;font-size:11.5px}
+.u-share-status.ok{color:var(--wb-success)}
+
+/* ============ AI 消息 ============ */
+.msg-ai{display:flex;flex-direction:column;align-items:flex-start;gap:0;animation:msgIn .32s ease-out}
+.ai-typing{display:flex;align-items:center;gap:6px;padding:6px 2px}
+.ai-typing span{width:6px;height:6px;border-radius:50%;background:var(--wb-sub);animation:tb 1.1s infinite ease-in-out}
+.ai-typing span:nth-child(2){animation-delay:.18s}
+.ai-typing span:nth-child(3){animation-delay:.36s}
+@keyframes tb{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-4px);opacity:1}}
+
+/* skillBadge */
+.ai-badge{
+    display:inline-flex;align-items:center;gap:6px;align-self:flex-start;border-radius:99px;
+    background:rgba(59,91,254,.1);color:var(--wb-brand);border:1px solid rgba(59,91,254,.25);
+    padding:4px 10px;font-size:12px;font-weight:500;margin-bottom:8px;
+    animation:msgIn .3s ease-out .1s both;
+}
+.ai-badge .bp{position:relative;display:flex;width:7px;height:7px}
+.ai-badge .bp::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--wb-brand);position:absolute;inset:0}
+.ai-badge .bp::after{content:'';position:absolute;inset:0;border-radius:50%;background:rgba(59,91,254,.4);animation:ping 1.6s infinite ease-out}
+@keyframes ping{0%{transform:scale(1);opacity:.5}80%,100%{transform:scale(1.9);opacity:0}}
+
+/* stages */
+.stage-card{
+    width:100%;border-radius:10px;border:1px solid var(--wb-border);background:#FBFCFE;
+    overflow:hidden;margin-bottom:8px;animation:msgIn .3s ease-out both;
+}
+.stage-head{
+    width:100%;display:flex;align-items:center;gap:8px;padding:8px 12px;text-align:left;
+    transition:background .15s;cursor:pointer;
+}
+.stage-head:hover{background:rgba(232,237,255,.4)}
+.stage-arrow{width:14px;height:14px;color:var(--wb-sub);transition:transform .2s;flex-shrink:0;font-size:10px;display:flex;align-items:center;justify-content:center}
+.stage-card.open .stage-arrow{transform:rotate(90deg)}
+.stage-title{font-size:13px;color:var(--wb-text);font-weight:500}
+.stage-right{margin-left:auto;display:flex;align-items:center;gap:6px}
+.stage-live{width:6px;height:6px;border-radius:50%;background:var(--wb-success);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.stage-body{max-height:0;overflow:hidden;transition:max-height .25s ease-in-out,opacity .25s;opacity:0}
+.stage-card.open .stage-body{max-height:420px;opacity:1}
+.stage-body-inner{
+    padding:2px 14px 12px;font-size:12.5px;line-height:1.65;color:var(--wb-sub);
+    white-space:pre-line;border-top:1px solid rgba(236,238,241,.6);
+}
+.stage-body-inner code{background:var(--wb-bg);padding:1px 5px;border-radius:4px;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--wb-text)}
+
+/* AI 正文 */
+.ai-bubble{
+    max-width:100%;border-radius:16px 16px 16px 4px;background:#fff;
+    padding:10px 14px;box-shadow:var(--shadow-bubble);border:1px solid rgba(236,238,241,.5);
+    font-size:14px;line-height:1.75;word-break:break-word;
+}
+.md h3{font-size:14px;font-weight:600;margin:12px 0 6px;color:var(--wb-text)}
+.md h3:first-child{margin-top:0}
+.md p{margin:6px 0}.md p:first-child{margin-top:0}.md p:last-child{margin-bottom:0}
+.md strong{font-weight:600;color:var(--wb-text)}
+.md code{background:var(--wb-bg);padding:1px 5px;border-radius:4px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--wb-brand)}
+.md table{border-collapse:collapse;width:100%;margin:8px 0;font-size:12px}
+.md th{background:var(--wb-bg);font-weight:600;text-align:left}
+.md th,.md td{border:1px solid var(--wb-border);padding:6px 8px}
+.md td{color:var(--wb-text)}
+.md a{color:var(--wb-brand);text-decoration:none}.md a:hover{text-decoration:underline}
+.md .red{color:#E02D2D;font-weight:500}
+
+/* products */
+.prod-card{
+    display:flex;align-items:center;gap:12px;width:100%;max-width:420px;
+    border-radius:12px;border:1px solid var(--wb-border);background:#fff;
+    padding:12px 14px;box-shadow:var(--shadow-soft);
+    transition:all .2s;text-align:left;margin-top:8px;
+    animation:msgIn .35s cubic-bezier(.3,1.4,.5,1) both;
+}
+.prod-card:hover{border-color:rgba(59,91,254,.4);box-shadow:var(--shadow-card);transform:translateY(-2px)}
+.prod-icon{
+    width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+    font-size:18px;flex-shrink:0;border:1px solid var(--wb-border);background:#fff;
+}
+.prod-info{flex:1;min-width:0}
+.prod-name{font-size:13.5px;font-weight:500;color:var(--wb-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prod-type{font-size:11px;color:var(--wb-sub);margin-top:1px}
+.prod-arrow{color:var(--wb-sub);flex-shrink:0;font-size:14px;transition:color .2s}
+.prod-card:hover .prod-arrow{color:var(--wb-brand)}
+
+/* transition 黄色提示 */
+.ai-transition{
+    margin-top:8px;display:flex;align-items:flex-start;gap:8px;border-radius:12px;
+    background:#FFF7E6;border:1px solid rgba(255,226,168,.8);
+    padding:10px 14px;font-size:12.5px;color:#9B6E00;line-height:1.6;
+    animation:msgIn .3s ease-out both;
+}
+
+/* ============ 聊天模式输入区 ============ */
+.chat-input-wrap{flex-shrink:0;background:#fff;border-top:1px solid var(--wb-border);padding:12px 24px 14px}
+.chat-input-box{max-width:800px;margin:0 auto}
+.cib{
+    display:flex;align-items:center;gap:8px;border:1px solid var(--wb-border);
+    border-radius:14px;padding:8px 14px;background:#fff;transition:all .15s;
+}
+.cib.focus{border-color:var(--wb-brand);box-shadow:0 0 0 3px rgba(59,91,254,.08)}
+.cib-plus{width:26px;height:26px;display:flex;align-items:center;justify-content:center;color:var(--wb-sub);border-radius:6px;font-size:16px;flex-shrink:0}
+.cib-plus:hover{background:var(--wb-bg);color:var(--wb-text)}
+.cib-main{flex:1;min-width:0}
+.cib-text{font-size:13.5px;color:var(--wb-text);min-height:20px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.cib-placeholder{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--wb-sub);flex-wrap:wrap}
+.cib-placeholder .p-main{color:rgba(26,26,26,.8)}
+.cib-placeholder .p-sep{color:rgba(138,143,153,.3)}
+.cib-ph-btn{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--wb-sub)}
+.cib-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.cib-mcp{
+    display:flex;align-items:center;gap:4px;font-size:12px;color:var(--wb-brand);
+    background:rgba(59,91,254,.04);border:1px solid rgba(59,91,254,.15);
+    padding:4px 8px;border-radius:7px;
+}
+.cib-model{font-size:12px;color:var(--wb-sub);padding:4px 6px}
+.cib-send{
+    width:34px;height:34px;border-radius:10px;background:var(--wb-text);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:15px;
+    transition:all .15s;flex-shrink:0;
+}
+.cib-send:hover{opacity:.9;transform:scale(1.05)}
+.cib-send:disabled{background:#D1D5DB;cursor:not-allowed;transform:none}
+.cib-footer{display:flex;align-items:center;gap:20px;margin-top:8px;padding:0 4px}
+.cib-fbtn{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--wb-sub)}
+.cib-fbtn .fchk{width:14px;height:14px;border:1px solid var(--wb-border);border-radius:3px}
+.cib-hint{margin-left:auto;font-size:11px;color:rgba(138,143,153,.6)}
+
+/* ============ 抽屉 ============ */
+.drawer{
+    position:absolute;top:48px;right:0;bottom:0;width:420px;background:#fff;
+    border-left:1px solid var(--wb-border);box-shadow:var(--shadow-card);z-index:40;
+    display:flex;flex-direction:column;transform:translateX(100%);
+    transition:transform .3s ease-out;
+}
+.drawer.open{transform:translateX(0)}
+.dr-head{
+    height:44px;flex-shrink:0;border-bottom:1px solid var(--wb-border);
+    display:flex;align-items:center;gap:8px;padding:0 14px;
+}
+.dr-back{width:26px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:6px;color:var(--wb-sub);font-size:14px}
+.dr-back:hover{background:var(--wb-bg);color:var(--wb-text)}
+.dr-title{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.dr-sub{font-size:11px;color:var(--wb-sub);flex-shrink:0}
+.dr-body{flex:1;overflow-y:auto;background:var(--wb-bg);padding:12px}
+.dr-body::-webkit-scrollbar{width:5px}
+.dr-body::-webkit-scrollbar-thumb{background:#D8DADE;border-radius:3px}
+.excel-sheet{border-radius:10px;background:#fff;box-shadow:var(--shadow-soft);border:1px solid var(--wb-border);overflow:hidden;margin-bottom:12px}
+.excel-title{padding:12px 16px;background:linear-gradient(135deg,#3B6FE0,#2C5BD2);color:#fff;font-size:14px;font-weight:600}
+.excel-title small{display:block;font-size:11px;opacity:.9;font-weight:400;margin-top:2px}
+.excel-table{width:100%;border-collapse:collapse;font-size:11px}
+.excel-table th{background:#F8F9FB;font-weight:600;padding:6px 8px;border:1px solid var(--wb-border);text-align:left;white-space:nowrap}
+.excel-table td{padding:6px 8px;border:1px solid var(--wb-border);color:var(--wb-text)}
+.tag-ok{color:var(--wb-success);font-weight:500}
+.tag-run{color:#F59E0B;font-weight:500}
+.tag-red{color:#E02D2D;font-weight:500}
+.strike{text-decoration:line-through;color:var(--wb-sub)}
+.arc-note{padding:10px 16px;font-size:11.5px;color:var(--wb-sub);line-height:1.7;border-top:1px solid var(--wb-border);background:#FAFBFC}
+.arc-note b{color:var(--wb-text)}
+.api-log{border-radius:10px;background:#1E293B;color:#E2E8F0;padding:12px 14px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1.7;overflow-x:auto;white-space:pre}
+.api-log .g{color:#34D399}.api-log .y{color:#FBBF24}.api-log .b{color:#93C5FD}
+
+@media (max-width:1100px){.drawer{width:340px}.step-pill .sp-t{display:none}}
+@media (max-width:860px){.sidebar{display:none}.drawer{width:100%}.hdr-demo{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+
+    <!-- 顶部 Header -->
+    <div class="app-header">
+        <div class="hdr-brand">
+            <div class="brand-logo">W</div>
+            <div class="brand-name">WorkBuddy</div>
+            <span class="hdr-sep">/</span>
+            <div class="hdr-demo">项目交底邮件生成演示</div>
+        </div>
+        <div class="hdr-steps" id="hdrSteps"></div>
+        <div class="hdr-progress">
+            <div class="pbar"><div class="pbar-fill" id="pbarFill" style="width:0%"></div></div>
+            <span class="pnum" id="pnum">0 / 10</span>
+        </div>
+        <div class="hdr-ctrl">
+            <button class="btn-ctrl btn-play" id="btnPlay" onclick="togglePlay()">
+                <span id="playIcon">▶</span><span id="playText">自动播放</span>
+            </button>
+            <button class="btn-ctrl btn-next" id="btnNext" onclick="nextStep()">下一步 ›</button>
+            <button class="btn-reset" id="btnReset" title="重置演示" onclick="resetAll()">↻</button>
+        </div>
+    </div>
+
+    <div class="app-body">
+
+        <!-- 左侧边栏 -->
+        <aside class="sidebar">
+            <div class="sb-top">
+                <div class="sb-lights"><span class="l1"></span><span class="l2"></span><span class="l3"></span></div>
+                <div class="sb-spacer"></div>
+                <div class="sb-icons">
+                    <button title="搜索">⌕</button>
+                    <button title="收起">◧</button>
+                </div>
+            </div>
+            <div class="sb-ver">WorkBuddy v3.3.1</div>
+            <div class="sb-nav">
+                <button class="sb-nav-item"><span class="ni">＋</span><span class="nl">新建任务</span></button>
+                <button class="sb-nav-item"><span class="ni">◈</span><span class="nl">助理</span><span class="beta">Beta</span></button>
+                <button class="sb-nav-item"><span class="ni">▤</span><span class="nl">项目</span><span class="beta">Beta</span></button>
+                <button class="sb-nav-item"><span class="ni">⚡</span><span class="nl">专家 · 技能 · 连接器</span><span class="beta">Beta</span></button>
+                <button class="sb-nav-item"><span class="ni">↻</span><span class="nl">自动化</span></button>
+                <button class="sb-nav-item"><span class="ni">···</span><span class="nl">更多</span><span class="hint">资料库 · 灵感</span></button>
+            </div>
+            <div class="sb-chats" id="sbChats"></div>
+            <div class="sb-bottom">
+                <button class="sb-bot-btn">▣ 新建本地域</button>
+                <button class="sb-bot-btn green">↟ 更新日志</button>
+            </div>
+        </aside>
+
+        <!-- 聊天主区 -->
+        <main class="chat-main" id="chatMain">
+
+            <!-- 欢迎主页 -->
+            <div class="welcome" id="welcomeScreen">
+                <div class="welcome-title"><span class="wb-name">WorkBuddy</span><span class="wb-comma">,</span><span class="wb-rest"> 我帮你</span></div>
+                <div class="welcome-tabs">
+                    <div class="w-tab active"><span class="w-tab-dot"></span>日常办公</div>
+                    <div class="w-tab">@ 代码开发</div>
+                    <div class="w-tab">⚙ 设计创意</div>
+                </div>
+                <div class="welcome-cards">
+                    <div class="w-card"><span class="w-card-icon">📄</span>文档处理</div>
+                    <div class="w-card"><span class="w-card-icon">💰</span>金融服务</div>
+                    <div class="w-card"><span class="w-card-icon">📊</span>数据分析与可视化</div>
+                    <div class="w-card"><span class="w-card-icon">🔍</span>深度研究</div>
+                    <div class="w-card"><span class="w-card-icon">🎬</span>视频生成</div>
+                    <div class="w-card"><span class="w-card-icon">📽</span>幻灯片</div>
+                    <div class="w-card"><span class="w-card-icon">🛠</span>产品管理</div>
+                </div>
+                <div class="welcome-input-wrap">
+                    <div class="welcome-input" id="welcomeInput">
+                        <button class="wi-tool" id="welcomePh">＋ 今天帮你做些什么？</button>
+                        <span class="wi-sep">|</span>
+                        <button class="wi-tool">＋ 引用对话文件</button>
+                        <button class="wi-tool">※ 调用技能与指令</button>
+                        <div class="welcome-input-right">
+                            <button class="welcome-mcp">◇ MCP</button>
+                            <span class="welcome-model">Z GLM-5.2 ⌄</span>
+                            <button class="welcome-send" id="welcomeSend" onclick="sendCurrent()" title="发送">✈</button>
+                        </div>
+                    </div>
+                    <div class="welcome-input-footer">
+                        <button class="welcome-fbtn"><span class="wi-check"></span>选择工作空间 ⌄</button>
+                        <button class="welcome-fbtn"><span class="wi-radio"></span>默认权限 ⌄</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 聊天视图（初始隐藏） -->
+            <div class="chat-hdr" id="chatHdr" style="display:none">
+                <div class="dots" id="chatTabs"></div>
+                <div class="c-sub" id="chatSub"></div>
+            </div>
+            <div class="chat-scroll" id="chatScroll" style="display:none">
+                <div class="msg-list" id="msgList"></div>
+            </div>
+            <div class="chat-input-wrap" id="chatInputWrap" style="display:none">
+                <div class="chat-input-box">
+                    <div class="cib" id="cib">
+                        <button class="cib-plus">＋</button>
+                        <div class="cib-main">
+                            <div class="cib-placeholder" id="cibPh">
+                                <span class="p-main">今天帮你做些什么？</span>
+                                <span class="p-sep">|</span>
+                                <button class="cib-ph-btn">@ 引用对话文件</button>
+                                <button class="cib-ph-btn">/ 调用技能与指令</button>
+                            </div>
+                            <div class="cib-text" id="cibText" style="display:none"></div>
+                        </div>
+                        <div class="cib-right">
+                            <button class="cib-mcp">◇ MCP</button>
+                            <span class="cib-model">Z GLM-5.3 ⌄</span>
+                            <button class="cib-send" id="cibSend" onclick="sendCurrent()" title="发送">➤</button>
+                        </div>
+                    </div>
+                    <div class="cib-footer">
+                        <button class="cib-fbtn"><span class="fchk"></span>选择工作空间 ⌄</button>
+                        <button class="cib-fbtn"><span class="fchk"></span>默认权限 ⌄</button>
+                        <span class="cib-hint">Enter 发送 · Shift+Enter 换行</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 抽屉 -->
+        <div class="drawer" id="drawer">
+            <div class="dr-head">
+                <button class="dr-back" onclick="closeDrawer()">‹</button>
+                <div class="dr-title" id="drTitle">产物详情</div>
+                <div class="dr-sub" id="drSub"></div>
+            </div>
+            <div class="dr-body" id="drBody"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+/* ================================================================
+   演示数据 —— 蜜雪冰城智能营销云项目（project-handover-email 实战范例）
+   ================================================================ */
+var ACTS = [
+    {index:1, title:"生成交底邮件", subtitle:"Act 1 · 素材解析 → 一键生成 docx"},
+    {index:2, title:"企微文档补料", subtitle:"Act 2 · 干系人读取 → 零臆造护栏"},
+    {index:3, title:"白名单裁剪", subtitle:"Act 3 · 外部资源配置删除 → 自检交付"}
+];
+var CHATS = [
+    {title:"生成交底邮件", act:1, time:"刚刚"},
+    {title:"补干系人列表", act:2, time:"刚刚"},
+    {title:"裁剪与交付", act:3, time:"刚刚"}
+];
+
+var STEPS = [
+    /* ---------- Act 1 · 生成交底邮件 ---------- */
+    {act:1, role:"user",
+     text:"蜜雪冰城智能营销云项目要启动交付了，帮我基于交底素材生成项目交底邮件，素材都在 ./蜜雪素材 文件夹里。"},
+
+    {act:1, role:"assistant", skillBadge:"项目交底邮件生成",
+     stages:[{title:"① 加载交底邮件 Skill", autoExpand:true,
+        detail:"命中触发词「生成项目交底邮件」。\n按 SKILL.md 九步流程执行：收集素材 → 结构化解析 → 加载模板 → 字段映射 → 技术架构提炼 → 图表嵌入 → 白名单裁剪 → 自检 → 交付。\n交底模板已内置（assets/邮件交底材料输出模板.docx），无需 PM 提供。"}],
+     text:"Skill 已加载——`project-handover-email`。\n\n交底邮件模板**已内置**，你只需提供素材。建议 5 类素材（**缺料不阻断**，对应字段自动标红待补）：\n\n| # | 素材 | 用途 |\n|---|---|---|\n| 1 | 启动会 PPTX | 组织架构图 + 项目背景 |\n| 2 | 合同文档 | 金额 / 周期 / 类型 / 编号 |\n| 3 | SOW 文档 | 技术架构 / 产品方案 |\n| 4 | 风险应对 XLSX | 风险清单 |\n| 5 | 干系人列表 / 企微文档链接 | 干系人表格 |\n\n把素材文件夹路径发我，或直接把文件拖进来。"},
+
+    {act:1, role:"user",
+     shareCard:{fileName:"蜜雪素材 · 4 个文件", target:"当前任务", multi:true,
+        desc:"蜜雪项目启动会.pptx · 营销云合同评审.pdf · 工作说明书SOW.pdf · 风险应对.xlsx",
+        status:"✓ 已接收，正在自动分类…"}},
+
+    {act:1, role:"assistant", skillBadge:"项目交底邮件生成",
+     stages:[
+        {title:"② 素材自动分类", autoExpand:true,
+         detail:"extract_sources.py --folder ./蜜雪素材 --out sources.json\n按扩展名 + 文件名关键词自动分类：\n· 蜜雪项目启动会.pptx → 启动会 PPTX ✓\n· 蜜雪营销云合同评审.pdf → 合同文档 ✓\n· 蜜雪工作说明书SOW.pdf → SOW 文档 ✓\n· 蜜雪风险应对.xlsx → 风险清单 ✓\n· 干系人列表：未找到 → 对应字段标红待补（不阻断）"},
+        {title:"③ 结构化解析", autoExpand:false,
+         detail:"PPTX：每页文本 + 形状坐标（供架构图重绘）\n合同 PDF：金额 / 周期 / 合同编号（第 1 页）\nSOW：§1.2 项目背景、§2.2 技术架构与交付方式\nXLSX：风险清单行数据（描述 / 等级 / 应对）"},
+        {title:"④ 字段映射填充", autoExpand:false,
+         detail:"按 references/field_mapping.md 映射：\n· 有出处 → 从解析结果取值填入\n· 无出处 → 红色「待PM手动补充」占位\n· 项目编号、干系人、影响力、高层态度、竞争对手 → 素材无出处，标红待补"}
+     ],
+     text:"素材解析完成 ✓ 识别 **4 / 5 类**（干系人列表缺失，稍后可补）。\n\n### 蜜雪冰城智能营销云项目 · 关键字段抽取\n\n| 字段 | 抽取结果 | 出处 |\n|---|---|---|\n| 合同编号 | MXBC-LCYSZH-20260331182245342 | 合同 PDF 第 1 页 |\n| 项目编号 | %%r:待PM手动补充%% | 素材中无 |\n| 交付方式 | 云 SaaS 托管订阅（非私有化部署） | SOW §2.2 **原词保留** |\n| 产品模块 | CDP、MA、PA 的 SaaS 托管版本 | SOW §2.2 **原词保留** |\n| 容量标准 | 4.5亿客户 / 日活800万 / 事件量5000万/日 / 营销触达1000W每小时 | SOW **原词保留** |\n| SLA | 99.975% | SOW **原词保留** |\n| 高风险项 | 已按风险清单高等级行填入 | 风险应对.xlsx |\n| 干系人 | %%r:待PM手动补充%% | 素材未提供 |\n\n**文风护栏**：项目背景归纳为 1 段（业务规模→核心痛点→建设目标）、交付方案归纳为 3 段以内；但交付方式、容量数字、SLA 等**承诺性表述一律保留 SOW 原词**，不改写、不估算。",
+     transition:"下一步：说「生成」，我按内置模板输出交底邮件 docx，组织架构图先走红字占位。"},
+
+    {act:1, role:"user", text:"生成。"},
+
+    {act:1, role:"assistant", skillBadge:"项目交底邮件生成",
+     stages:[
+        {title:"⑤ 加载内置模板", autoExpand:true,
+         detail:"python-docx 打开 assets/邮件交底材料输出模板.docx\n锁定表结构：24 行 × 10 列，只填空不改骨架（P2 模板即契约）。"},
+        {title:"⑥ 单元格级填充", autoExpand:false,
+         detail:"build_handover_email.py --mapping mapping.json\n· 有出处字段按 locator 逐格填入（run 级操作，不动骨架）\n· 无出处字段写入红色 FF0000「待PM手动补充」\n· 组织架构图：placeholder 模式 → 红字占位（暂不嵌图）\n· 项目背景归纳 1 段、交付方案归纳 3 段，承诺性表述保留原词"},
+        {title:"⑦ 自检护栏", autoExpand:false,
+         detail:"① zip 完整性 ✓\n② python-docx 可重新解析 ✓\n③ 所有「待PM手动补充」占位均为 FF0000 ✓\n④ 高风险字段零臆造（技术架构/影响力/高层态度均来自 SOW 或标红）✓\n⑤ 表结构未变（列数 10 一致）✓"}
+     ],
+     text:"交底邮件已生成 ✓\n\n· **主交付物**：蜜雪冰城智能营销云项目-交底邮件.docx\n· **组织架构图**：红字占位（placeholder 模式）\n· **标红待补**：项目编号 / 干系人 / 影响力 / 高层态度 / 竞争对手\n\n> 占位只写「待PM手动补充」**不附缺料原因**，保持文档干净；缺料原因统一放在这份要点摘要里向 PM 说明（P7/P9：来源溯源不落文档正文）。",
+     products:[{name:"蜜雪冰城智能营销云项目-交底邮件.docx", type:"docx", view:"handover", desc:"Word 文档 · 已生成 · 点击查看"}],
+     transition:"下一步：干系人列表如果在企微文档里，把链接发我，我直接读取增量更新，不用重新生成。"},
+
+    /* ---------- Act 2 · 企微文档补料 ---------- */
+    {act:2, role:"user",
+     text:"干系人列表在这份企微文档里：https://doc.weixin.qq.com/s/xxxx 蜜雪项目干系人列表"},
+
+    {act:2, role:"assistant", skillBadge:"项目交底邮件生成",
+     stages:[
+        {title:"⑧ 企微文档读取", autoExpand:true,
+         detail:"调用 wecom-doc 连接器读取文档正文 →\n解析干系人表格：客户侧 5 人、腾讯侧 4 人（姓名 / 联系方式）。\n连接器未连接时会提示粘贴正文或导出文件，不伪造干系人。"},
+        {title:"⑨ 增量更新 docx", autoExpand:true,
+         detail:"仅填充干系人表（r14-r23）各行，其余字段不动。\n干系人不足时留红字占位，不删行。\n影响力列素材无出处 → 全部标红「待PM手动补充」，**禁止按职位推断**（曾因按职位推断被驳回）。"}
+     ],
+     text:"干系人已填入 ✓\n\n### 干系人列表（客户侧 / 腾讯侧）\n\n| 姓名 | 侧 | 联系方式 | 影响力 |\n|---|---|---|---|\n| 鹿宗诚 | 客户 | luzongcheng@mxbc.com | %%r:待补%% |\n| 桑帅飞 | 客户 | sangshuaifei@mxbc.com | %%r:待补%% |\n| 韩璐 / 李园 / 刘贝贝 | 客户 | 企微文档 | %%r:待补%% |\n| 王安然 / 张韵绮 / 王胜华 / 赵保名 | 腾讯 | 企微文档 | %%r:待补%% |\n\n**影响力列全部标红**——素材中没有影响力出处，按 P1 反臆造原则不由职位推断，由 PM 手动评估后填写。",
+     products:[{name:"蜜雪冰城交底邮件 · 干系人已更新（v2）", type:"docx", view:"stakeholders", desc:"Word 文档 · 增量更新 · 点击查看"}],
+     transition:"下一步：外部资源这块如果没有分包服务商，说「删掉外部资源配置」——这是模板唯一允许整块裁剪的区块。"},
+
+    /* ---------- Act 3 · 白名单裁剪 ---------- */
+    {act:3, role:"user",
+     text:"这个项目没有分包服务商，外部资源配置那块删掉吧。"},
+
+    {act:3, role:"assistant", skillBadge:"项目交底邮件生成",
+     stages:[
+        {title:"⑩ 白名单裁剪校验", autoExpand:true,
+         detail:"drop_section(doc, \"外部资源配置\")：\n· 第 1 层：标签在 DROPPABLE_SECTIONS 白名单内 ✓\n· 第 2 层：模板备注「非必填」→ 允许删除 ✓\n→ 整块删除标题行 + 下方 2 行（引入服务商 / 分包合同金额 / 引入产品），共 3 行，不留红字占位、不留空壳。\n\n对照拦截：drop_section(doc, \"内部资源配置\") → 拒绝（白名单外 + 备注「必填」），无出处字段标红保留。"},
+        {title:"⑪ 删后校验 + 自检", autoExpand:false,
+         detail:"时机：全部字段填充完成后执行，避免行索引位移。\n校验：列数仍为 10 ✓，行数 24 → 21 ✓\n自检五项全部通过（zip 完整 / 可解析 / 占位全红 / 零臆造 / 表结构一致）✓"}
+     ],
+     text:"已删除「外部资源配置」区块 ✓（24 行 → 21 行）\n\n**两块资源配置，区别对待：**\n\n| 区块 | 模板备注 | 处理 |\n|---|---|---|\n| 内部资源配置（内部团队/自研金额/自研产品） | **必填** | 一律保留，无出处标红待补 |\n| 外部资源配置（引入服务商/分包金额/引入产品） | 非必填 | 确无分包信息 → 整块删除 3 行 |\n\n> 模板全文无 vMerge，技术上删任何行都不会报错——**只能靠白名单拦**。唯一可裁区块就是「外部资源配置」，其余 21 行（含空行、固定标签行、干系人表）一律不得删除。",
+     products:[{name:"蜜雪冰城智能营销云项目-交底邮件（最终版）.docx", type:"docx", view:"final", desc:"Word 文档 · 21 行 · 点击查看"}],
+     transition:"演示完成 ✓ 点 ↻ 重新播放，或点顶部步骤条回顾任一环节。"}
+];
+
+/* ================================================================
+   状态
+   ================================================================ */
+var cur = 0;
+var playing = false;
+var typingUser = false;
+var playTimer = null;
+var typeTimer = null;
+var busyLock = false;
+var inChat = false;
+
+function $(id){return document.getElementById(id)}
+var msgList, chatScroll, chatHdr, chatInputWrap, welcomeScreen;
+
+/* ================================================================
+   Markdown 渲染（ES5）
+   ================================================================ */
+function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function inlineMd(s){
+    return escHtml(s)
+        .replace(/`([^`]+)`/g,'<code>$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
+        .replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2" target="_blank">$1</a>')
+        .replace(/%%r:([^%]+)%%/g,'<span class="red">$1</span>');
+}
+function renderMd(src){
+    var lines = String(src).split('\n');
+    var html = '';
+    var tableRows = [];
+    var inTable = false;
+    var i, t;
+    function flushTable(){
+        var rows = [], r, cells, j, k, t2;
+        for(r = 0; r < tableRows.length; r++){
+            if(!/^\|[\s\-|:]+\|?$/.test(tableRows[r].trim())) rows.push(tableRows[r]);
+        }
+        if(!rows.length){ tableRows = []; inTable = false; return; }
+        t2 = '<table>';
+        for(j = 0; j < rows.length; j++){
+            cells = rows[j].split('|');
+            cells = cells.slice(1, cells.length - 1);
+            t2 += '<tr>';
+            for(k = 0; k < cells.length; k++){
+                if(j === 0){ t2 += '<th>' + inlineMd(cells[k].trim()) + '</th>'; }
+                else{ t2 += '<td>' + inlineMd(cells[k].trim()) + '</td>'; }
+            }
+            t2 += '</tr>';
+        }
+        t2 += '</table>';
+        html += t2;
+        tableRows = []; inTable = false;
+    }
+    for(i = 0; i < lines.length; i++){
+        t = lines[i].trim();
+        if(t.charAt(0) === '|'){ inTable = true; tableRows.push(t); continue; }
+        if(inTable) flushTable();
+        if(t.indexOf('### ') === 0){ html += '<h3>' + inlineMd(t.slice(4)) + '</h3>'; }
+        else if(t === ''){ html += ''; }
+        else{ html += '<p>' + inlineMd(t) + '</p>'; }
+    }
+    if(inTable) flushTable();
+    return html;
+}
+
+/* ================================================================
+   消息渲染
+   ================================================================ */
+function scrollBottom(){chatScroll.scrollTop = chatScroll.scrollHeight}
+
+function toggleStage(el){
+    if(el.className.indexOf('open') < 0){ el.className = 'stage-card open'; }
+    else{ el.className = 'stage-card'; }
+}
+
+function renderUser(step){
+    var d = document.createElement('div');
+    d.className = 'msg-user';
+    var sc = step.shareCard;
+    if(sc){
+        var icon = sc.multi ? '📁' : '📄';
+        var metaHtml = '分享到 <b style="color:var(--wb-text);font-weight:500">' + escHtml(sc.target) + '</b>';
+        if(sc.desc) metaHtml += '<br>' + escHtml(sc.desc);
+        d.innerHTML = '<div class="u-share"><div class="u-share-row">' +
+            '<div class="u-share-icon">' + icon + '</div>' +
+            '<div style="min-width:0;flex:1">' +
+            '<div class="u-share-name">' + escHtml(sc.fileName) + '</div>' +
+            '<div class="u-share-meta">' + metaHtml + '</div>' +
+            '<div class="u-share-status ok">' + escHtml(sc.status || '✓ 已接收') + '</div>' +
+            '</div></div></div>';
+    } else {
+        d.innerHTML = '<div class="u-bubble">' + escHtml(step.text) + '</div>';
+    }
+    msgList.appendChild(d);
+    scrollBottom();
+}
+
+function renderAI(step){
+    var d = document.createElement('div');
+    d.className = 'msg-ai';
+    var inner = '';
+    var i;
+    if(step.skillBadge){
+        inner += '<div class="ai-badge"><span class="bp"></span>' + escHtml(step.skillBadge) + '</div>';
+    }
+    if(step.stages){
+        for(i = 0; i < step.stages.length; i++){
+            inner += '<div class="stage-card' + (step.stages[i].autoExpand ? ' open' : '') + '"' +
+                ' style="animation-delay:' + (0.15 + i * 0.12) + 's" onclick="toggleStage(this)">' +
+                '<div class="stage-head">' +
+                '<span class="stage-arrow">▶</span>' +
+                '<span class="stage-title">' + escHtml(step.stages[i].title) + '</span>' +
+                '<span class="stage-right"><span class="stage-live"></span></span>' +
+                '</div>' +
+                '<div class="stage-body"><div class="stage-body-inner">' + renderMd(step.stages[i].detail) + '</div></div>' +
+                '</div>';
+        }
+    }
+    if(step.text){
+        inner += '<div class="ai-bubble md">' + renderMd(step.text) + '</div>';
+    }
+    if(step.products){
+        for(i = 0; i < step.products.length; i++){
+            var p = step.products[i];
+            var icon2 = p.type === 'docx' ? '📄' : '📦';
+            inner += '<button class="prod-card" style="animation-delay:' + (0.3 + i * 0.12) + 's"' +
+                ' onclick="openProduct(\'' + p.view + '\')">' +
+                '<span class="prod-icon">' + icon2 + '</span>' +
+                '<span class="prod-info">' +
+                '<span class="prod-name">' + escHtml(p.name) + '</span>' +
+                '<span class="prod-type">' + escHtml(p.desc || 'Word 文档 · 点击查看') + '</span>' +
+                '</span>' +
+                '<span class="prod-arrow">›</span>' +
+                '</button>';
+        }
+    }
+    if(step.transition){
+        inner += '<div class="ai-transition" style="animation-delay:.4s"><span>💡</span><span>' + renderMd(step.transition) + '</span></div>';
+    }
+    d.innerHTML = inner;
+    msgList.appendChild(d);
+    scrollBottom();
+}
+
+function renderTyping(){
+    var d = document.createElement('div');
+    d.className = 'msg-ai';
+    d.id = 'typingMsg';
+    d.innerHTML = '<div class="ai-typing"><span></span><span></span><span></span></div>';
+    msgList.appendChild(d);
+    scrollBottom();
+}
+function removeTyping(){var e = $('typingMsg'); if(e && e.parentNode) e.parentNode.removeChild(e);}
+
+/* ================================================================
+   输入框打字机（ES5）
+   ================================================================ */
+function typeNextUser(step, onDone){
+    ensureChatMode();
+    if(!step.text){ if(onDone) onDone(); return; }
+    typingUser = true;
+    $('cibPh').style.display = 'none';
+    $('cibText').style.display = 'flex';
+    $('cibText').innerHTML = '<span class="tt"></span><span class="typing-cursor"></span>';
+    var spans = $('cibText').getElementsByTagName('span');
+    var tt = spans[0];
+    if(!tt){ typingUser = false; if(onDone) onDone(); return; }
+    var full = String(step.text);
+    var i = 0;
+    if(typeTimer){ clearInterval(typeTimer); typeTimer = null; }
+    typeTimer = setInterval(function(){
+        i = Math.min(full.length, i + 1);
+        tt.textContent = full.slice(0, i);
+        scrollBottom();
+        if(i >= full.length){
+            clearInterval(typeTimer); typeTimer = null;
+            typingUser = false;
+            setTimeout(function(){ if(onDone) onDone(); }, 400);
+        }
+    }, 26);
+}
+
+function clearInputBox(){
+    if(typeTimer){ clearInterval(typeTimer); typeTimer = null; }
+    typingUser = false;
+    var cibText = $('cibText');
+    if(cibText){ cibText.style.display = 'none'; cibText.innerHTML = ''; }
+    var cibPh = $('cibPh');
+    if(cibPh) cibPh.style.display = 'flex';
+}
+
+function clearWelcomeInput(){
+    var welcomePh = $('welcomePh');
+    if(welcomePh){ welcomePh.style.display = ''; welcomePh.innerHTML = '＋ 今天帮你做些什么？'; }
+}
+
+/* ================================================================
+   视图切换：欢迎页 → 聊天
+   ================================================================ */
+function ensureChatMode(){
+    if(inChat) return;
+    inChat = true;
+    welcomeScreen.style.display = 'none';
+    chatHdr.style.display = 'flex';
+    chatScroll.style.display = 'block';
+    chatInputWrap.style.display = 'block';
+    $('cib').className = 'cib focus';
+    scrollBottom();
+}
+
+/* ================================================================
+   演示推进核心（回调链，无 async/await）
+   ================================================================ */
+function playStep(idx, done){
+    var step = STEPS[idx];
+    if(!step){ if(done) done(); return; }
+    ensureChatMode();
+    if(step.role === 'user' && step.shareCard){
+        renderUser(step);
+        setTimeout(function(){ if(done) done(); }, 600);
+    } else if(step.role === 'user'){
+        typeNextUser(step, function(){
+            clearInputBox();
+            renderUser(step);
+            setTimeout(function(){ if(done) done(); }, 300);
+        });
+    } else {
+        renderTyping();
+        setTimeout(function(){
+            removeTyping();
+            renderAI(step);
+            setTimeout(function(){ if(done) done(); }, 700);
+        }, 900);
+    }
+}
+
+function nextStep(){
+    if(busyLock) return;
+    if(cur >= STEPS.length){
+        if(playing) stopPlay();
+        return;
+    }
+    busyLock = true;
+    $('btnNext').disabled = true;
+    $('btnPlay').disabled = true;
+    playStep(cur, function(){
+        cur++;
+        busyLock = false;
+        updateUI();
+        if(playing && cur < STEPS.length){
+            playTimer = setTimeout(nextStep, 900);
+        } else if(playing && cur >= STEPS.length){
+            stopPlay();
+            $('btnNext').disabled = true;
+            $('btnPlay').disabled = false;
+        } else {
+            if(cur < STEPS.length){
+                $('btnNext').disabled = false;
+                $('btnPlay').disabled = false;
+            } else {
+                $('btnNext').disabled = true;
+                $('btnPlay').disabled = false;
+            }
+        }
+    });
+}
+
+function togglePlay(){
+    if(playing){ stopPlay(); return; }
+    playing = true;
+    $('btnPlay').className = 'btn-ctrl btn-play playing';
+    $('playIcon').innerHTML = '❚❚';
+    $('playText').innerHTML = '暂停';
+    if(cur >= STEPS.length){ resetAll(); }
+    nextStep();
+}
+function stopPlay(){
+    playing = false;
+    if(playTimer){ clearTimeout(playTimer); playTimer = null; }
+    $('btnPlay').className = 'btn-ctrl btn-play';
+    $('playIcon').innerHTML = '▶';
+    $('playText').innerHTML = '自动播放';
+}
+
+/* 手动发送：加速完成打字并发出 */
+function sendCurrent(){
+    if(busyLock) return;
+    if(typingUser && typeTimer){
+        clearInterval(typeTimer); typeTimer = null;
+        var step = STEPS[cur];
+        var spans = $('cibText').getElementsByTagName('span');
+        if(spans && spans[0] && step.text) spans[0].textContent = step.text;
+        typingUser = false;
+        setTimeout(nextStep, 250);
+    } else {
+        nextStep();
+    }
+}
+
+/* ================================================================
+   UI 状态更新
+   ================================================================ */
+function currentAct(){
+    if(cur === 0) return 1;
+    return STEPS[Math.min(cur, STEPS.length) - 1].act;
+}
+
+function updateUI(){
+    $('pbarFill').style.width = (cur / STEPS.length * 100) + '%';
+    $('pnum').innerHTML = cur + ' / ' + STEPS.length;
+    if(!busyLock){
+        $('btnNext').disabled = cur >= STEPS.length;
+        $('btnPlay').disabled = false;
+    }
+    var act = currentAct();
+    var h = '', i, a, cls, dot;
+    for(i = 0; i < ACTS.length; i++){
+        a = ACTS[i];
+        if(a.index < act){ cls = 'done'; dot = '✓'; }
+        else if(a.index === act){ cls = 'cur'; dot = a.index; }
+        else{ cls = ''; dot = a.index; }
+        h += '<div class="step-pill ' + cls + '" title="' + a.subtitle + '" onclick="jumpToAct(' + a.index + ')">' +
+             '<span class="step-dot">' + dot + '</span><span class="sp-t">' + a.title + '</span></div>';
+    }
+    $('hdrSteps').innerHTML = h;
+    var actForChats = (cur === 0) ? 1 : currentAct();
+    var chatsHtml = '';
+    for(i = CHATS.length - 1; i >= 0; i--){
+        if(CHATS[i].act <= actForChats){
+            chatsHtml += '<div class="sb-chat' + (CHATS[i].act === actForChats ? ' cur' : '') + '">' +
+                '<span class="cd"></span><span class="ct">' + CHATS[i].title + '</span>' +
+                '<span class="cm">' + CHATS[i].time + '</span></div>';
+        }
+    }
+    $('sbChats').innerHTML = chatsHtml;
+    var tabTitles = {1:'蜜雪交底邮件生成', 2:'干系人补料', 3:'白名单裁剪'};
+    $('chatTabs').innerHTML = '<span class="on">💬 ' + tabTitles[act] + '</span><span>＋</span>';
+    $('chatSub').innerHTML = 'project-handover-email';
+    if(cur >= STEPS.length){
+        $('cibPh').innerHTML = '<span class="p-main" style="color:var(--wb-success)">演示完成 ✓ 点 ↻ 重新开始</span>';
+    }
+}
+
+/* 跳转到某 Act（重播到该 Act 起点） */
+function jumpToAct(actIdx){
+    stopPlay();
+    var idx = -1, i;
+    for(i = 0; i < STEPS.length; i++){
+        if(STEPS[i].act === actIdx){ idx = i; break; }
+    }
+    if(idx < 0) return;
+    resetAll();
+}
+
+function resetAll(){
+    stopPlay();
+    if(typeTimer){ clearInterval(typeTimer); typeTimer = null; }
+    busyLock = false;
+    typingUser = false;
+    cur = 0;
+    msgList.innerHTML = '';
+    clearInputBox();
+    clearWelcomeInput();
+    inChat = false;
+    welcomeScreen.style.display = 'flex';
+    chatHdr.style.display = 'none';
+    chatScroll.style.display = 'none';
+    chatInputWrap.style.display = 'none';
+    $('btnNext').disabled = false;
+    $('btnPlay').disabled = false;
+    $('cibPh').innerHTML = '<span class="p-main">今天帮你做些什么？</span>' +
+        '<span class="p-sep">|</span>' +
+        '<button class="cib-ph-btn">@ 引用对话文件</button>' +
+        '<button class="cib-ph-btn">/ 调用技能与指令</button>';
+    closeDrawer();
+    updateUI();
+}
+
+/* ================================================================
+   抽屉：产物详情
+   ================================================================ */
+function openProduct(view){
+    if(view === 'handover'){
+        $('drTitle').innerHTML = '蜜雪冰城智能营销云项目-交底邮件.docx';
+        $('drSub').innerHTML = 'Word 预览 · v1 已生成';
+        $('drBody').innerHTML =
+        '<div class="excel-sheet">' +
+            '<div class="excel-title">交底邮件 · 字段填充总览<small>24 行 × 10 列 · 只填空不改骨架（模板即契约）</small></div>' +
+            '<table class="excel-table">' +
+            '<tr><th style="width:98px">模板字段</th><th style="width:64px">状态</th><th>内容</th></tr>' +
+            '<tr><td>表标题</td><td><span class="tag-ok">已填</span></td><td>蜜雪冰城智能营销云项目 交底</td></tr>' +
+            '<tr><td>合同编号</td><td><span class="tag-ok">已填</span></td><td>MXBC-LCYSZH-20260331182245342</td></tr>' +
+            '<tr><td>项目编号</td><td><span class="tag-red">待补</span></td><td class="tag-red">待PM手动补充</td></tr>' +
+            '<tr><td>项目背景描述</td><td><span class="tag-ok">已归纳</span></td><td>1 段（业务规模→核心痛点→建设目标 · SOW §1.2）</td></tr>' +
+            '<tr><td>投入资源/产品情况</td><td><span class="tag-ok">已填</span></td><td>产品模块 + 交付方式（SOW 原词）</td></tr>' +
+            '<tr><td>内部资源配置</td><td><span class="tag-run">部分待补</span></td><td>必填区块 · 一律保留，无出处标红</td></tr>' +
+            '<tr><td>外部资源配置</td><td><span class="tag-run">待裁剪</span></td><td>确无分包信息 → Act 3 整块删除 3 行</td></tr>' +
+            '<tr><td>项目交付方案/范围</td><td><span class="tag-ok">已归纳</span></td><td>3 段以内（模块与交付方式 / 容量与SLA / 实施与陪跑）</td></tr>' +
+            '<tr><td>组织架构图</td><td><span class="tag-red">待补</span></td><td class="tag-red">待PM手动补充（placeholder 模式）</td></tr>' +
+            '<tr><td>干系人列表</td><td><span class="tag-red">待补</span></td><td class="tag-red">待PM手动补充（Act 2 企微文档补料）</td></tr>' +
+            '<tr><td>高风险项</td><td><span class="tag-ok">已填</span></td><td>来自 风险应对.xlsx 高等级行</td></tr>' +
+            '<tr><td>高层态度 / 竞争对手</td><td><span class="tag-red">待补</span></td><td class="tag-red">待PM手动补充（禁臆造）</td></tr>' +
+            '</table>' +
+            '<div class="arc-note">红色为 <b>FF0000 待补占位专用色</b>——全文档唯一允许的红色；深色底标题行白字、标签表头黑字，无黄色高亮。</div>' +
+        '</div>' +
+        '<div class="api-log"><span class="g">extract_sources.py</span> --folder ./蜜雪素材 --out sources.json\n→ 4/5 类素材识别 <span class="g">✓</span>\n\n<span class="g">build_handover_email.py</span> --mapping mapping.json \\\n  --org-chart-mode placeholder\n→ 24 行填充完成，自检 5 项全过 <span class="g">✓</span>\n  · zip 完整 / 可重新解析\n  · 占位全红（FF0000）\n  · 零臆造（技术架构/影响力/高层态度）\n  · 列数 10 不变</div>';
+    } else if(view === 'stakeholders'){
+        $('drTitle').innerHTML = '干系人列表 · 已更新（v2）';
+        $('drSub').innerHTML = 'Word 预览 · 增量更新';
+        $('drBody').innerHTML =
+        '<div class="excel-sheet">' +
+            '<div class="excel-title">干系人表（r14-r23）<small>表头 + 客户侧 4 行 + 腾讯侧 4 行 · 人数不足留红字占位，不删行</small></div>' +
+            '<table class="excel-table">' +
+            '<tr><th>侧</th><th>姓名</th><th>联系方式</th><th>影响力</th></tr>' +
+            '<tr><td>客户侧</td><td>鹿宗诚</td><td>luzongcheng@mxbc.com</td><td class="tag-red">待PM手动补充</td></tr>' +
+            '<tr><td>客户侧</td><td>桑帅飞</td><td>sangshuaifei@mxbc.com</td><td class="tag-red">待PM手动补充</td></tr>' +
+            '<tr><td>客户侧</td><td>韩璐 / 李园 / 刘贝贝</td><td>企微文档读取</td><td class="tag-red">待PM手动补充</td></tr>' +
+            '<tr><td>客户侧</td><td>—</td><td class="tag-red">待PM手动补充</td><td class="tag-red">待PM手动补充</td></tr>' +
+            '<tr><td>腾讯侧</td><td>王安然 / 张韵绮</td><td>企微文档读取</td><td class="tag-red">待PM手动补充</td></tr>' +
+            '<tr><td>腾讯侧</td><td>王胜华 / 赵保名</td><td>企微文档读取</td><td class="tag-red">待PM手动补充</td></tr>' +
+            '</table>' +
+            '<div class="arc-note"><b>影响力列不可按职位推断</b>（实战教训：曾因按职位推断被驳回）——素材无出处时统一标红，由 PM 手动评估填写。</div>' +
+        '</div>' +
+        '<div class="excel-sheet">' +
+            '<div class="excel-title" style="background:linear-gradient(135deg,#059669,#10B981)">更新方式 · 增量填充<small>仅动干系人表，其余字段不碰</small></div>' +
+            '<div class="arc-note" style="border-top:none">· 来源：wecom-doc 连接器读取企微文档<br>· 定位：干系人表各行按 locator 单元格级写入<br>· 护栏：连接器未连接时提示粘贴正文/导出文件，<b>不伪造干系人</b></div>' +
+        '</div>' +
+        '<div class="api-log"><span class="g">wecom-doc</span> 读取 doc.weixin.qq.com/s/xxxx\n→ 客户侧 5 人 / 腾讯侧 4 人 <span class="g">✓</span>\n\n<span class="g">build_handover_email.py</span> --mapping mapping_v2.json\n→ 仅更新 r14-r23，其余字段不动 <span class="g">✓</span>\n→ 影响力列 value=null → 红字占位 <span class="g">✓</span></div>';
+    } else if(view === 'final'){
+        $('drTitle').innerHTML = '蜜雪冰城智能营销云项目-交底邮件（最终版）.docx';
+        $('drSub').innerHTML = 'Word 预览 · 21 行 · 已裁剪';
+        $('drBody').innerHTML =
+        '<div class="excel-sheet">' +
+            '<div class="excel-title">白名单裁剪 · 24 行 → 21 行<small>唯一可裁区块：外部资源配置（标题行 + 下方 2 行）</small></div>' +
+            '<table class="excel-table">' +
+            '<tr><th style="width:76px">行范围</th><th>区块</th><th style="width:88px">处理</th></tr>' +
+            '<tr><td>r0-r4</td><td>表标题 / 评审结论 / 项目背景 / 资源情况</td><td><span class="tag-ok">保留</span></td></tr>' +
+            '<tr><td>r5-r6</td><td><b>内部资源配置</b>（模板备注「必填」）</td><td><span class="tag-ok">保留</span></td></tr>' +
+            '<tr><td>r7-r9</td><td class="strike">外部资源配置（引入服务商 / 分包金额 / 引入产品）</td><td><span class="tag-run">整块删除</span></td></tr>' +
+            '<tr><td>r10-r12</td><td>项目方案范围 / 组织架构图 / 空行</td><td><span class="tag-ok">保留</span></td></tr>' +
+            '<tr><td>r13-r23</td><td>干系人表（表头 + 8 行）</td><td><span class="tag-ok">保留</span></td></tr>' +
+            '</table>' +
+            '<div class="arc-note">全模板无 <b>vMerge</b>，删任何行都不报错——只能靠白名单拦。<b>内部 ≠ 外部</b>：内部资源必填保留、外部资源无信息则删，勿扩大裁剪范围。</div>' +
+        '</div>' +
+        '<div class="excel-sheet">' +
+            '<div class="excel-title" style="background:linear-gradient(135deg,#059669,#10B981)">要点摘要（最终版）<small>随文档输出，供 PM 逐项核对</small></div>' +
+            '<div class="arc-note" style="border-top:none">' +
+            '<b>已填字段（含出处）</b>：合同编号←合同PDF第1页 · 交付方式/容量/SLA←SOW §2.2 原词 · 高风险项←风险应对.xlsx · 干系人←企微文档<br>' +
+            '<b>标红待补</b>：项目编号 / 影响力（禁按职位推断）/ 高层态度 / 竞争对手 / 组织架构图（placeholder）<br>' +
+            '<b>已删区块</b>：外部资源配置 3 行（素材确无分包服务商信息）</div>' +
+        '</div>' +
+        '<div class="api-log"><span class="g">drop_section</span>(doc, <span class="y">"外部资源配置"</span>)\n· 白名单 DROPPABLE_SECTIONS ✓\n· 模板备注「非必填」✓\n→ 删除 3 行，24 → 21 <span class="g">✓</span>\n\n<span class="g">drop_section</span>(doc, <span class="y">"内部资源配置"</span>)\n→ <span style="color:#F87171">拒绝删除：白名单外 + 备注「必填」</span>\n\n删后校验：列数 = 10 不变 <span class="g">✓</span></div>';
+    }
+    $('drawer').className = 'drawer open';
+}
+function closeDrawer(){ $('drawer').className = 'drawer'; }
+
+/* ================================================================
+   键盘
+   ================================================================ */
+document.onkeydown = function(e){
+    e = e || window.event;
+    var tag = (e.target && e.target.tagName) || '';
+    if(tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if(e.keyCode === 13 && !e.shiftKey){
+        if(e.preventDefault) e.preventDefault();
+        sendCurrent();
+    }
+};
+
+/* ================================================================
+   启动
+   ================================================================ */
+msgList = $('msgList');
+chatScroll = $('chatScroll');
+chatHdr = $('chatHdr');
+chatInputWrap = $('chatInputWrap');
+welcomeScreen = $('welcomeScreen');
+updateUI();
+</script>
+</body>
+</html>
