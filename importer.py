@@ -380,7 +380,9 @@ def para_text(runs):
 
 
 def para_has_color(runs):
-    return any(r.get("c") and r["c"] not in ("000000", "FFFFFF") for r in runs)
+    """有视觉标注（有色 **或有加粗**）——note 富文本生成门槛。
+    注意：纯黑加粗（b=True c=000000）也必须生成 rich，否则说明段加粗永远不同步"""
+    return any(r.get("b") or (r.get("c") and r["c"] not in ("000000", "FFFFFF")) for r in runs)
 
 
 def line_label(t):
