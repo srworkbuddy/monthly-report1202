@@ -8,10 +8,37 @@ import json
 import os
 import sys
 import webbrowser
+import threading
+import subprocess
+from datetime import datetime
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = 8737
 ROOT = os.path.dirname(os.path.abspath(__file__))
+
+
+def auto_publish():
+    """数据更新后自动 commit + push 到 GitHub（Pages 约 1 分钟自动同步线上链接）
+    后台线程执行，不阻塞保存/导入响应；失败不影响本地保存，下次更新自动重试"""
+    def run():
+        try:
+            def git(*args, timeout=60):
+                return subprocess.run(["git"] + list(args), cwd=ROOT, capture_output=True,
+                                      text=True, timeout=timeout)
+            git("add", "-A", timeout=15)
+            st = git("status", "--porcelain", timeout=15)
+            if not (st.stdout or "").strip():
+                return
+            git("-c", "user.name=srworkbuddy", "-c", "user.email=srworkbuddy@users.noreply.github.com",
+                "commit", "-q", "-m", "数据更新：" + datetime.now().strftime("%m-%d %H:%M"), timeout=30)
+            git("push", timeout=90)
+            local = git("rev-parse", "HEAD", timeout=15).stdout.strip()
+            remote = git("ls-remote", "origin", "refs/heads/main", timeout=30).stdout or ""
+            ok = local[:7] in remote
+            print("[publish] 自动发布%s: %s" % ("成功" if ok else "失败", local[:7]))
+        except Exception as e:
+            print("[publish] 自动发布异常:", e)
+    threading.Thread(target=run, daemon=True).start()
 
 
 class DashHandler(SimpleHTTPRequestHandler):
@@ -91,6 +118,7 @@ class DashHandler(SimpleHTTPRequestHandler):
                 print("[import] 表格%d 文字%d 颜色%d 说明%d 警告%d 备份%s" % (
                     s.get("tablesUpdated", 0), s.get("cellTextChanges", 0), s.get("cellColorChanges", 0),
                     s.get("notesChanged", 0), s.get("warnings", 0), rpt.get("backup", "-")))
+                auto_publish()  # 导入成功后自动发布到 GitHub，线上链接约 1 分钟同步
                 out = json.dumps(rpt, ensure_ascii=False).encode("utf-8")
                 self.send_response(200)
             except Exception as e:
@@ -149,6 +177,7 @@ class DashHandler(SimpleHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             print("[saved] data.js updated (%d bytes)" % len(out))
+            auto_publish()  # 自动发布到 GitHub，线上链接约 1 分钟同步
         except Exception as e:
             body = json.dumps({"ok": False, "error": str(e)}).encode("utf-8")
             self.send_response(500)
