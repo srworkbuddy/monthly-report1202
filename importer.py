@@ -977,6 +977,130 @@ def update_miniapp(block, parsed, report, pages):
     report.append({"name": "小程序开发实践", "textChanges": c[0]})
 
 
+def resync_card_rich(data, parsed, report):
+    """卡片内容富文本重同步：按新版 PPT run 级加粗/颜色重建特殊卡片块各字段的 segs。
+    写入 block.data._rich（扁平键），渲染端有 segs 则富文本、无则纯文本；
+    后台手改文字后 segs 与文字不匹配时渲染端自动降级纯文本，不会显示错位内容。"""
+    import difflib
+
+    pool = {}
+    for _pg, sp_list in parsed["shapes"].items():
+        for sp in sp_list:
+            for runs in sp:
+                t = norm(para_text(runs))
+                if t and t not in pool:
+                    pool[t] = runs
+
+    def find_runs(text):
+        nt = norm(text)
+        if not nt:
+            return None
+        if nt in pool:
+            return pool[nt]
+        best, br = None, 0.0
+        for k, v in pool.items():
+            r = difflib.SequenceMatcher(None, nt, k).ratio()
+            if r > br:
+                best, br = v, r
+        return best if br >= 0.9 else None
+
+    def segs_of(runs):
+        segs = []
+        for r in runs:
+            seg = {"t": r["t"]}
+            if r.get("c") and r["c"] not in ("000000", "FFFFFF"):
+                seg["c"] = r["c"]
+            if r.get("b"):
+                seg["b"] = True
+            segs.append(seg)
+        # 无任何标注则不产出
+        if not any(s.get("c") or s.get("b") for s in segs):
+            return None
+        # 段首 bullet 字符（•●◆ 等）不随富文本带入：看板字段文本无 bullet，带前缀会触发渲染端降级
+        segs[0]["t"] = BULLET_RE.sub("", segs[0]["t"])
+        if not any(norm(s["t"]) for s in segs):
+            return None
+        return segs
+
+    changed = [0]
+
+    def put(d, key, text):
+        """为字段 text 生成 segs；与现有不一致才写入"""
+        if not text:
+            return
+        runs = find_runs(text)
+        segs = segs_of(runs) if runs is not None else None
+        rich = d.setdefault("_rich", {})
+        cur = rich.get(key)
+        if segs is None:
+            if key in rich:
+                del rich[key]
+                changed[0] += 1
+            return
+        cur_sig = [(norm(s["t"]), s.get("c"), bool(s.get("b"))) for s in (cur or []) if norm(s["t"])]
+        new_sig = [(norm(s["t"]), s.get("c"), bool(s.get("b"))) for s in segs if norm(s["t"])]
+        if cur_sig != new_sig:
+            rich[key] = segs
+            changed[0] += 1
+
+    fields = []  # (block, 字段访问器列表)
+
+    def collect(b, btype):
+        d = b.get("data") or {}
+        if btype == "aiQuad":
+            for i, c in enumerate(d.get("cards", [])):
+                fields.append(lambda c=c, i=i: put(d, "c%d.lead" % i, c.get("lead")))
+                for j, ln in enumerate(c.get("lines") or []):
+                    fields.append(lambda ln=ln, i=i, j=j: put(d, "c%d.l%d" % (i, j), ln))
+        elif btype == "skills":
+            for i, c in enumerate(d.get("cards", [])):
+                fields.append(lambda c=c, i=i: put(d, "c%d.ability" % i, c.get("ability")))
+        elif btype == "panshi":
+            for i, ab in enumerate(d.get("abilities") or []):
+                fields.append(lambda ab=ab, i=i: put(d, "ab%d" % i, ab))
+            for j, pl in enumerate(d.get("plans") or []):
+                fields.append(lambda pl=pl, j=j: put(d, "pl%d" % j, pl))
+        elif btype == "dfi":
+            fields.append(lambda: put(d, "bg", d.get("bg")))
+            fields.append(lambda: put(d, "pm", d.get("pm")))
+            for i, c in enumerate(d.get("cards", [])):
+                fields.append(lambda c=c, i=i: put(d, "c%d.pain" % i, c.get("pain")))
+                fields.append(lambda c=c, i=i: put(d, "c%d.gain" % i, c.get("gain")))
+        elif btype in ("fila", "miniapp"):
+            fields.append(lambda: put(d, "bg", d.get("bg")))
+            fields.append(lambda: put(d, "pm", d.get("pm")))
+            for i, x in enumerate(d.get("pains") or []):
+                fields.append(lambda x=x, i=i: put(d, "p%d" % i, x))
+            for j, x in enumerate(d.get("gains") or []):
+                fields.append(lambda x=x, j=j: put(d, "g%d" % j, x))
+            for k, x in enumerate(d.get("values") or []):
+                fields.append(lambda x=x, k=k: put(d, "v%d" % k, x))
+        elif btype == "compOverview":
+            # stages 挂在 block 上而非 data；_rich 也放 block 上（与渲染端 rseg(b,…) 对应）
+            for si, s in enumerate(b.get("stages") or []):
+                for ri, x in enumerate(s.get("risks") or []):
+                    fields.append(lambda x=x, si=si, ri=ri, b=b: put(b, "s%d.r%d" % (si, ri), x))
+                for gi, x in enumerate(s.get("guards") or []):
+                    fields.append(lambda x=x, si=si, gi=gi, b=b: put(b, "s%d.g%d" % (si, gi), x))
+
+    for tab in data["tabs"]:
+        for sub in tab.get("subs", []):
+            for b in sub.get("blocks", []):
+                if b.get("type") in ("aiQuad", "skills", "panshi", "dfi", "fila", "miniapp", "compOverview"):
+                    collect(b, b["type"])
+    for fn in fields:
+        fn()
+    # 清理空的 _rich（data 级与 block 级）
+    for tab in data["tabs"]:
+        for sub in tab.get("subs", []):
+            for b in sub.get("blocks", []):
+                for holder in (b.get("data") or {}, b):
+                    if "_rich" in holder and not holder["_rich"]:
+                        del holder["_rich"]
+    if changed[0]:
+        report.append({"name": "卡片富文本（加粗/颜色）", "textChanges": changed[0]})
+
+
 def update_special_blocks(data, parsed, report):
     """Tab4 特殊卡片块全量更新（媒体图片不动；页码按锚点自动定位，防增删页漂移）"""
     t4 = data["tabs"][3]
@@ -1030,6 +1154,7 @@ def run_import(pptx_path, data_js=DATA_JS, write=True):
     card_report = []
     update_special_blocks(data, parsed, card_report)
     update_meta(data, parsed, card_report)
+    resync_card_rich(data, parsed, card_report)
 
     result = {
         "ok": True,

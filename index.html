@@ -389,6 +389,15 @@ function renderSegs(segs) {
     }
     return h;
 }
+/* 卡片字段富文本：_rich[key] 与当前文字一致才用（后台改字后自动降级纯文本） */
+function rseg(d, key, fallback) {
+    if (d && d._rich && d._rich[key] && d._rich[key].length) {
+        var plain = "";
+        for (var ri = 0; ri < d._rich[key].length; ri++) plain += d._rich[key][ri].t;
+        if (plain.replace(/\s/g, "") === String(fallback == null ? "" : fallback).replace(/\s/g, "")) return renderSegs(d._rich[key]);
+    }
+    return esc(fallback);
+}
 function renderRichLine(b, i, fallback) {
     if (b.rich && b.rich[i] && b.rich[i].length) return renderSegs(b.rich[i]);
     return esc(fallback);
@@ -467,9 +476,9 @@ function renderCompOverview(b) {
         h += '<div class="comp-card"><div class="comp-ch"><div class="comp-cn"><span class="cn-no">' + esc(s.n) + "</span>" + esc(s.name) + '</div><div class="comp-cc">' + esc(s.count) + "</div></div>" +
              '<div class="comp-cm"><b>' + esc(s.hm) + "</b>｜<span>主责</span>&nbsp;<b style=\"color:#111827\">" + esc(s.role) + "</b></div>" +
              '<div class="comp-bd"><div class="comp-col h5r"><h5>▲ 重点风险</h5><ul>';
-        for (var ri = 0; ri < s.risks.length; ri++) h += "<li>" + esc(s.risks[ri]) + "</li>";
+        for (var ri = 0; ri < s.risks.length; ri++) h += "<li>" + rseg(b, "s" + i + ".r" + ri, s.risks[ri]) + "</li>";
         h += '</ul></div><div class="comp-col h5g"><h5>◆ 关键防范</h5><ul>';
-        for (var gi2 = 0; gi2 < s.guards.length; gi2++) h += "<li>" + esc(s.guards[gi2]) + "</li>";
+        for (var gi2 = 0; gi2 < s.guards.length; gi2++) h += "<li>" + rseg(b, "s" + i + ".g" + gi2, s.guards[gi2]) + "</li>";
         h += "</ul></div></div></div>";
     }
     h += "</div></div>";
@@ -499,8 +508,8 @@ function renderAiQuad(b) {
          '<div class="quad-grid">';
     for (var i = 0; i < d.cards.length; i++) {
         var c = d.cards[i];
-        h += '<div class="quad-card"><div class="quad-h"><span class="qno">' + esc(c.no) + "</span>" + esc(c.title) + '</div><div class="quad-b">' + (c.lead ? '<p class="quad-lead">' + esc(c.lead) + "</p>" : "") + '<div class="quad-txt"><ul>';
-        for (var li = 0; li < c.lines.length; li++) h += "<li>" + esc(c.lines[li]) + "</li>";
+        h += '<div class="quad-card"><div class="quad-h"><span class="qno">' + esc(c.no) + "</span>" + esc(c.title) + '</div><div class="quad-b">' + (c.lead ? '<p class="quad-lead">' + rseg(d, "c" + i + ".lead", c.lead) + "</p>" : "") + '<div class="quad-txt"><ul>';
+        for (var li = 0; li < c.lines.length; li++) h += "<li>" + rseg(d, "c" + i + ".l" + li, c.lines[li]) + "</li>";
         h += '</ul></div><div class="quad-imgs">';
         for (var mi = 0; mi < c.media.length; mi++) h += '<img src="' + c.media[mi] + '" alt="">';
         h += "</div></div></div>";
@@ -517,7 +526,7 @@ function renderSkills(b) {
         var c = d.cards[i];
         h += '<div class="skill-card"><div class="skill-h"><div class="skill-title"><span class="sno">' + esc(c.no) + "</span>" + esc(c.title) + "</div>" +
              (c.demo ? '<button class="skill-demo-btn" onclick="toggleDemo(\'demo' + i + '\',this)">▶ 页内打开演示 Demo</button>' : "") + "</div>" +
-             '<div class="skill-b"><div class="skill-ability"><b>核心能力：</b>' + esc(c.ability) + "</div>" +
+             '<div class="skill-b"><div class="skill-ability"><b>核心能力：</b>' + rseg(d, "c" + i + ".ability", c.ability) + "</div>" +
              '<div class="skill-media"><div class="skill-gif"><img src="' + c.gif + '" alt="Skill 使用演示"><div class="cap">Skill 使用演示（动图）</div></div>';
         if (c.thumbs && c.thumbs.length) {
             h += '<div class="skill-thumbs">';
@@ -544,9 +553,9 @@ function renderPanshi(b) {
     var d = b.data, h = "";
     h += '<div class="sec fade"><div class="sec-b"><div class="ai-intro">' + renderIntro(d) + "</div>" +
          '<div class="panshi-b"><div class="panshi-l"><div class="blk-h first">核心能力</div><ul class="gain-list">';
-    for (var i = 0; i < d.abilities.length; i++) h += "<li>" + esc(d.abilities[i]) + "</li>";
+    for (var i = 0; i < d.abilities.length; i++) h += "<li>" + rseg(d, "ab" + i, d.abilities[i]) + "</li>";
     h += '</ul><div class="blk-h">后续具体规划</div><ul class="pain-list">';
-    for (var j = 0; j < d.plans.length; j++) h += "<li>" + esc(d.plans[j]) + "</li>";
+    for (var j = 0; j < d.plans.length; j++) h += "<li>" + rseg(d, "pl" + j, d.plans[j]) + "</li>";
     h += '</ul></div><div class="panshi-r">';
     for (var m = 0; m < d.media.length; m++) h += '<img src="' + d.media[m] + '" alt="成果参考"><div class="cap" style="text-align:center;font-size:11.5px;color:#8a919f;margin-top:-4px;margin-bottom:8px;">成果参考</div>';
     h += "</div></div></div></div>";
@@ -556,13 +565,13 @@ function renderPanshi(b) {
 /* ---------- DFI ---------- */
 function renderDfi(b) {
     var d = b.data, h = "";
-    h += '<div class="sec fade"><div class="sec-b"><div class="ai-intro">' + esc(d.bg) + "<br>" + esc(d.pm) + "</div>" +
+    h += '<div class="sec fade"><div class="sec-b"><div class="ai-intro">' + rseg(d, "bg", d.bg) + "<br>" + rseg(d, "pm", d.pm) + "</div>" +
          '<div class="dfi-cards">';
     for (var i = 0; i < d.cards.length; i++) {
         var c = d.cards[i];
         h += '<div class="dfi-card"><div class="dfi-h"><span class="dno">' + esc(c.no) + "</span>" + esc(c.title) + '</div><div class="dfi-b">' +
-             '<div class="dfi-p"><b style="color:#2972F4">痛点</b><br>' + esc(c.pain) + "</div>" +
-             '<div class="dfi-g"><b style="color:#2972F4">AI应用成果</b><br>' + esc(c.gain) + "</div>" +
+             '<div class="dfi-p"><b style="color:#2972F4">痛点</b><br>' + rseg(d, "c" + i + ".pain", c.pain) + "</div>" +
+             '<div class="dfi-g"><b style="color:#2972F4">AI应用成果</b><br>' + rseg(d, "c" + i + ".gain", c.gain) + "</div>" +
              '<div class="dfi-imgs">';
         for (var m = 0; m < c.media.length; m++) h += '<img src="' + c.media[m] + '" alt="">';
         h += "</div></div></div>";
@@ -574,19 +583,19 @@ function renderDfi(b) {
 /* ---------- FILA / 小程序 ---------- */
 function renderDuo(b, kind) {
     var d = b.data, h = "";
-    h += '<div class="sec fade"><div class="sec-b"><div class="ai-intro">' + esc(d.bg) + "<br>" + (d.pm ? esc(d.pm) : "") + "</div>" +
+    h += '<div class="sec fade"><div class="sec-b"><div class="ai-intro">' + rseg(d, "bg", d.bg) + "<br>" + (d.pm ? rseg(d, "pm", d.pm) : "") + "</div>" +
          '<div class="duo"><div class="duo-txt">';
     if (kind === "fila") {
         h += '<div class="blk-h first">痛点</div><ul class="pain-list">';
-        for (var i = 0; i < d.pains.length; i++) h += "<li>" + esc(d.pains[i]) + "</li>";
+        for (var i = 0; i < d.pains.length; i++) h += "<li>" + rseg(d, "p" + i, d.pains[i]) + "</li>";
         h += '</ul><div class="blk-h">AI应用成果</div><ul class="gain-list">';
-        for (var j = 0; j < d.gains.length; j++) h += "<li>" + esc(d.gains[j]) + "</li>";
+        for (var j = 0; j < d.gains.length; j++) h += "<li>" + rseg(d, "g" + j, d.gains[j]) + "</li>";
         h += "</ul>";
     } else {
         h += '<div class="blk-h first">AI应用成果</div><ul class="gain-list">';
-        for (var a = 0; a < d.gains.length; a++) h += "<li>" + esc(d.gains[a]) + "</li>";
+        for (var a = 0; a < d.gains.length; a++) h += "<li>" + rseg(d, "g" + a, d.gains[a]) + "</li>";
         h += '</ul><div class="blk-h">业务价值</div><ul class="gain-list">';
-        for (var v = 0; v < d.values.length; v++) h += "<li>" + esc(d.values[v]) + "</li>";
+        for (var v = 0; v < d.values.length; v++) h += "<li>" + rseg(d, "v" + v, d.values[v]) + "</li>";
         h += "</ul>";
     }
     h += '</div><div class="duo-img">';
