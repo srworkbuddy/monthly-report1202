@@ -592,7 +592,16 @@ function detectMode() {
     } catch (e) { showModeBanner(); }
 }
 function showModeBanner() {
-    try { var elb = document.getElementById("modeBanner"); if (elb) elb.style.display = "block"; } catch (e) {}
+    try {
+        var elb = document.getElementById("modeBanner");
+        if (elb) {
+            if (location.protocol === "https:" || location.protocol === "http:") {
+                elb.innerHTML = "🌐 当前为<b>在线分享版</b>后台：保存与 PPT 导入不可用（静态托管无后台服务）。<br>" +
+                    "看板内容更新由维护者发布：在本地版本导入新版 PPT 后推送 GitHub，此链接约 1 分钟内自动同步最新。";
+            }
+            elb.style.display = "block";
+        }
+    } catch (e) {}
 }
 if (window.attachEvent) { window.attachEvent("onload", init); } else { window.addEventListener("load", init, false); }
 </script>
