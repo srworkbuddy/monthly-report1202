@@ -109,12 +109,13 @@ a:hover { text-decoration:underline; }
 
 /* ===== 表格（颜色忠实 PPT 原色） ===== */
 .tblwrap { overflow-x:auto; border:1px solid #E5E7EB; border-radius:10px; }
-table.dt { border-collapse:separate; border-spacing:0; width:100%; font-size:13px; font-variant-numeric:tabular-nums; }
-/* 宽表自动紧凑：列多时压缩内边距与字号 + 固定列宽均分，保证一屏展示全 */
-table.dt.dt-compact { font-size:12px; table-layout:fixed; }
+table.dt { border-collapse:separate; border-spacing:0; width:max-content; min-width:100%; font-size:13px; font-variant-numeric:tabular-nums; }
+/* 宽表自动紧凑：列多时压缩内边距与字号，列宽按内容自适应，避免一行一两个字 */
+table.dt.dt-compact { font-size:12px; table-layout:auto; }
 table.dt.dt-compact th, table.dt.dt-compact td { padding:7px 5px; line-height:1.5; }
 table.dt.dt-compact th { font-size:11px; line-height:1.45; letter-spacing:0; }
-table.dt th, table.dt td { border-bottom:1px solid #E8EAEF; border-right:1px solid #E8EAEF; padding:9px 13px; vertical-align:middle; line-height:1.75; text-align:left; word-break:normal; overflow-wrap:break-word; }
+table.dt th { white-space:nowrap; }
+table.dt th, table.dt td { border-bottom:1px solid #E8EAEF; border-right:1px solid #E8EAEF; padding:9px 13px; vertical-align:middle; line-height:1.75; text-align:left; word-break:keep-all; overflow-wrap:break-word; }
 table.dt tr td:last-child, table.dt tr th:last-child { border-right:none; }
 table.dt tr:last-child td { border-bottom:none; }
 table.dt td { color:#1F2329; }
