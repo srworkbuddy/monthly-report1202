@@ -114,6 +114,11 @@ table.dt { border-collapse:separate; border-spacing:0; width:100%; max-width:100
 table.dt.dt-compact { font-size:12px; table-layout:auto; }
 table.dt.dt-compact th, table.dt.dt-compact td { padding:7px 5px; line-height:1.5; }
 table.dt.dt-compact th { font-size:11px; line-height:1.45; letter-spacing:0; }
+/* 26年整体交付可见待计收概览（20列超宽表）：固定列宽+colgroup，完整显示免横向滚动，表头按词断行 */
+table.dt.dt-overview { font-size:11px; table-layout:fixed; }
+table.dt.dt-overview th, table.dt.dt-overview td { padding:5px 3px; line-height:1.4; }
+table.dt.dt-overview th { font-size:10px; padding:5px 2px; letter-spacing:0; }
+table.dt.dt-overview th:first-child, table.dt.dt-overview td:first-child { min-width:0; }
 /* 重点项目进展表：固定列宽，压缩“关键进展”列，缓解前四列拥挤 */
 table.dt.dt-projects { table-layout:fixed; }
 table.dt.dt-projects td:first-child { min-width:0; }
@@ -356,10 +361,14 @@ function renderTable(tbl, pretty, rows, detailCol) {
     var isQ4Risk = tbl.ncols === 11 && tbl.cells["0,0"] && /序号/.test(String(tbl.cells["0,0"].t || ""));
     /* 商务/交付预估偏差（10列）：缓解中心/销售/PM等短字段一字一行 */
     var isBias = tbl.ncols === 10 && tbl.cells["0,9"] && /PM反馈情况/.test(String(tbl.cells["0,9"].t || ""));
+    /* 26年整体交付可见待计收概览（20列）：压缩字号与内边距，完整显示免横向滚动 */
+    var isOverview = tbl.ncols === 20 && tbl.cells["0,0"] && /SR组织团队/.test(String(tbl.cells["0,0"].t || ""));
     var cls = "dt" + (pretty ? " dt-pretty" : "") + (compact ? " dt-compact" : "") +
-              (isProj ? " dt-projects" : "") + (isQ4Risk ? " dt-q4risk" : "") + (isBias ? " dt-bias" : "");
+              (isProj ? " dt-projects" : "") + (isQ4Risk ? " dt-q4risk" : "") + (isBias ? " dt-bias" : "") +
+              (isOverview ? " dt-overview" : "");
     var cg = "";
-    if (isProj) cg = '<colgroup><col style="width:5%"><col style="width:10%"><col style="width:14%"><col style="width:16%"><col style="width:55%"></colgroup>';
+    if (isOverview) cg = '<colgroup><col style="width:7.1%"><col style="width:5.2%"><col style="width:5.2%"><col style="width:5.1%"><col style="width:5.0%"><col style="width:4.5%"><col style="width:4.5%"><col style="width:3.9%"><col style="width:5.1%"><col style="width:5.1%"><col style="width:5.1%"><col style="width:5.0%"><col style="width:5.0%"><col style="width:4.5%"><col style="width:5.1%"><col style="width:5.1%"><col style="width:3.9%"><col style="width:5.2%"><col style="width:5.2%"><col style="width:5.2%"></colgroup>';
+    else if (isProj) cg = '<colgroup><col style="width:5%"><col style="width:10%"><col style="width:14%"><col style="width:16%"><col style="width:55%"></colgroup>';
     else if (isQ4Risk) cg = '<colgroup><col style="width:4%"><col style="width:6%"><col style="width:6%"><col style="width:11%"><col style="width:6%"><col style="width:6%"><col style="width:13%"><col style="width:9%"><col style="width:6%"><col style="width:12%"><col style="width:21%"></colgroup>';
     else if (isBias) cg = '<colgroup><col style="width:12%"><col style="width:10%"><col style="width:6%"><col style="width:7%"><col style="width:6%"><col style="width:6%"><col style="width:9%"><col style="width:9%"><col style="width:8%"><col style="width:27%"></colgroup>';
     var h = '<div class="tblwrap"><table class="' + cls + '">' + cg + "<tbody>";
