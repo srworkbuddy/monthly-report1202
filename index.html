@@ -114,6 +114,8 @@ table.dt { border-collapse:separate; border-spacing:0; width:100%; max-width:100
 table.dt.dt-compact { font-size:12px; table-layout:auto; }
 table.dt.dt-compact th, table.dt.dt-compact td { padding:7px 5px; line-height:1.5; }
 table.dt.dt-compact th { font-size:11px; line-height:1.45; letter-spacing:0; }
+/* 重点项目进展表：固定列宽，压缩“关键进展”列，缓解前四列拥挤 */
+table.dt.dt-projects { table-layout:fixed; }
 table.dt th { white-space:normal; }
 table.dt td:first-child { min-width:120px; }
 table.dt th, table.dt td { border-bottom:1px solid #E8EAEF; border-right:1px solid #E8EAEF; padding:9px 13px; vertical-align:middle; line-height:1.75; text-align:left; word-break:keep-all; overflow-wrap:anywhere; }
@@ -344,7 +346,11 @@ function renderTable(tbl, pretty, rows, detailCol) {
        rows: 只渲染指定行号（Tab2 客户拆分视图）；detailCol: 结构化明细列号 */
     var isT23 = state.tab === 1 || state.tab === 2;
     var compact = tbl.ncols >= 14; /* 宽表紧凑模式：防横向截断 */
-    var h = '<div class="tblwrap"><table class="dt' + (pretty ? " dt-pretty" : "") + (compact ? " dt-compact" : "") + '"><tbody>';
+    /* 重点项目进展表（5列）：压缩“关键进展”列，缓解前四列拥挤 */
+    var isProj = tbl.ncols === 5 && tbl.cells["0,4"] && /关键进展和重要事项同步/.test(String(tbl.cells["0,4"].t || ""));
+    var cls = "dt" + (pretty ? " dt-pretty" : "") + (compact ? " dt-compact" : "") + (isProj ? " dt-projects" : "");
+    var cg = isProj ? '<colgroup><col style="width:12%"><col style="width:18%"><col style="width:14%"><col style="width:18%"><col style="width:38%"></colgroup>' : "";
+    var h = '<div class="tblwrap"><table class="' + cls + '">' + cg + "<tbody>";
     var r, c, key, cell, rs, cs, style, head, tag, darkHead;
     for (r = 0; r < tbl.nrows; r++) {
         if (rows && rows.indexOf(r) < 0) continue;
