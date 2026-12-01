@@ -117,6 +117,9 @@ table.dt.dt-compact th { font-size:11px; line-height:1.45; letter-spacing:0; }
 /* 重点项目进展表：固定列宽，压缩“关键进展”列，缓解前四列拥挤 */
 table.dt.dt-projects { table-layout:fixed; }
 table.dt.dt-projects td:first-child { min-width:0; }
+/* Q4里程碑风险项目 / 商务-交付预估偏差：固定列宽，避免短字段一字一行 */
+table.dt.dt-q4risk, table.dt.dt-bias { table-layout:fixed; }
+table.dt.dt-q4risk td:first-child, table.dt.dt-bias td:first-child { min-width:0; }
 table.dt th { white-space:normal; }
 table.dt td:first-child { min-width:120px; }
 table.dt th, table.dt td { border-bottom:1px solid #E8EAEF; border-right:1px solid #E8EAEF; padding:9px 13px; vertical-align:middle; line-height:1.75; text-align:left; word-break:normal; overflow-wrap:break-word; }
@@ -349,8 +352,16 @@ function renderTable(tbl, pretty, rows, detailCol) {
     var compact = tbl.ncols >= 14; /* 宽表紧凑模式：防横向截断 */
     /* 重点项目进展表（5列）：压缩“关键进展”列，缓解前四列拥挤 */
     var isProj = tbl.ncols === 5 && tbl.cells["0,4"] && /关键进展和重要事项同步/.test(String(tbl.cells["0,4"].t || ""));
-    var cls = "dt" + (pretty ? " dt-pretty" : "") + (compact ? " dt-compact" : "") + (isProj ? " dt-projects" : "");
-    var cg = isProj ? '<colgroup><col style="width:5%"><col style="width:10%"><col style="width:14%"><col style="width:16%"><col style="width:55%"></colgroup>' : "";
+    /* Q4里程碑风险项目（11列）：缓解短字段一字一行 */
+    var isQ4Risk = tbl.ncols === 11 && tbl.cells["0,0"] && /序号/.test(String(tbl.cells["0,0"].t || ""));
+    /* 商务/交付预估偏差（10列）：缓解中心/销售/PM等短字段一字一行 */
+    var isBias = tbl.ncols === 10 && tbl.cells["0,9"] && /PM反馈情况/.test(String(tbl.cells["0,9"].t || ""));
+    var cls = "dt" + (pretty ? " dt-pretty" : "") + (compact ? " dt-compact" : "") +
+              (isProj ? " dt-projects" : "") + (isQ4Risk ? " dt-q4risk" : "") + (isBias ? " dt-bias" : "");
+    var cg = "";
+    if (isProj) cg = '<colgroup><col style="width:5%"><col style="width:10%"><col style="width:14%"><col style="width:16%"><col style="width:55%"></colgroup>';
+    else if (isQ4Risk) cg = '<colgroup><col style="width:4%"><col style="width:6%"><col style="width:6%"><col style="width:11%"><col style="width:6%"><col style="width:6%"><col style="width:13%"><col style="width:9%"><col style="width:6%"><col style="width:12%"><col style="width:21%"></colgroup>';
+    else if (isBias) cg = '<colgroup><col style="width:12%"><col style="width:10%"><col style="width:6%"><col style="width:7%"><col style="width:6%"><col style="width:6%"><col style="width:9%"><col style="width:9%"><col style="width:8%"><col style="width:27%"></colgroup>';
     var h = '<div class="tblwrap"><table class="' + cls + '">' + cg + "<tbody>";
     var r, c, key, cell, rs, cs, style, head, tag, darkHead;
     for (r = 0; r < tbl.nrows; r++) {
