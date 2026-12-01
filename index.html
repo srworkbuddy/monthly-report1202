@@ -460,7 +460,9 @@ function renderTab3(tab) {
             cust = g.customers[cj];
             if (cust.id !== state.cust) continue;
             for (t = 0; t < cust.tables.length; t++) {
-                h += '<div class="sec fade"><div class="sec-h"><div class="sec-t">' + esc(cust.tables[t].title) + '</div><span class="sec-asof">' + esc(D.meta.asOf) + "</span></div>" +
+                /* 模板规则：客户标题只保留「中心-客户名」，去掉（客户动态 · …）等后缀 */
+                var ct = String(cust.tables[t].title || "").replace(/（[^）]*）/g, "").trim();
+                h += '<div class="sec fade"><div class="sec-h"><div class="sec-t">' + esc(ct) + '</div><span class="sec-asof">' + esc(D.meta.asOf) + "</span></div>" +
                      '<div class="sec-b">' + renderTable(cust.tables[t].table) + "</div></div>";
             }
         }
@@ -684,8 +686,7 @@ function renderTab2Projects(sub) {
     }
     h += "</div></div></div>";
     cur = projs[state.proj[key]];
-    h += '<div class="sec fade"><div class="sec-h"><div class="sec-t"><span class="sec-no">' + (state.tab + 1) + "." + (state.sub + 1) + "." + (state.proj[key] + 1) + "</span>" + esc(cur.name) +
-         '<span class="proj-subt">' + esc(cur.block.title) + '</span></div></div>' +
+    h += '<div class="sec fade"><div class="sec-h"><div class="sec-t"><span class="sec-no">' + (state.tab + 1) + "." + (state.sub + 1) + "." + (state.proj[key] + 1) + "</span>" + esc(cur.name) + "</div></div>" +
          '<div class="sec-b">' + renderTable(cur.block.table, false, [0, cur.row]) + "</div></div>";
     return h;
 }

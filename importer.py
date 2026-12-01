@@ -1103,6 +1103,23 @@ def resync_card_rich(data, parsed, report):
         report.append({"name": "卡片富文本（加粗/颜色）", "textChanges": changed[0]})
 
 
+def apply_title_template(data):
+    """标题模板规则（用户确认口吻，永久生效）：
+    战略客户（Tab3）标题只保留「中心-客户名」，去掉（客户动态 · 重点商机 · …）等括号后缀。
+    项目（Tab2）的小标签由渲染端隐藏，数据不动，保留 PPT 原始标题供后台查阅。"""
+    n = 0
+    for g in data["tabs"][2].get("groups", []):
+        for c in g.get("customers", []):
+            for t in c.get("tables", []):
+                old = t.get("title", "")
+                new = re.sub(r"（[^）]*）", "", old).strip()
+                if new != old:
+                    t["title"] = new
+                    n += 1
+    if n:
+        print("[template] 战略客户标题去括号后缀 %d 处" % n)
+
+
 def update_special_blocks(data, parsed, report):
     """Tab4 特殊卡片块全量更新（媒体图片不动；页码按锚点自动定位，防增删页漂移）"""
     t4 = data["tabs"][3]
@@ -1157,6 +1174,7 @@ def run_import(pptx_path, data_js=DATA_JS, write=True):
     update_special_blocks(data, parsed, card_report)
     update_meta(data, parsed, card_report)
     resync_card_rich(data, parsed, card_report)
+    apply_title_template(data)
 
     result = {
         "ok": True,
