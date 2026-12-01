@@ -350,7 +350,7 @@ function renderTable(tbl, pretty, rows, detailCol) {
     /* 重点项目进展表（5列）：压缩“关键进展”列，缓解前四列拥挤 */
     var isProj = tbl.ncols === 5 && tbl.cells["0,4"] && /关键进展和重要事项同步/.test(String(tbl.cells["0,4"].t || ""));
     var cls = "dt" + (pretty ? " dt-pretty" : "") + (compact ? " dt-compact" : "") + (isProj ? " dt-projects" : "");
-    var cg = isProj ? '<colgroup><col style="width:5%"><col style="width:13%"><col style="width:14%"><col style="width:18%"><col style="width:50%"></colgroup>' : "";
+    var cg = isProj ? '<colgroup><col style="width:5%"><col style="width:10%"><col style="width:14%"><col style="width:16%"><col style="width:55%"></colgroup>' : "";
     var h = '<div class="tblwrap"><table class="' + cls + '">' + cg + "<tbody>";
     var r, c, key, cell, rs, cs, style, head, tag, darkHead;
     for (r = 0; r < tbl.nrows; r++) {
