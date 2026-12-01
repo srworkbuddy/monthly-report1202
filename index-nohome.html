@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智慧零售交付 · 12月月会看板</title>
+<script src="data.js"></script>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+/* ===== 封面 ===== */
+.cover { position:fixed; left:0; top:0; right:0; bottom:0; z-index:999; overflow:hidden;
+  background:radial-gradient(1100px 560px at 82% -12%,#DCE8FB 0%,rgba(220,232,251,0) 55%),
+             radial-gradient(900px 480px at -8% 108%,#E3EAF6 0%,rgba(227,234,246,0) 50%),
+             linear-gradient(160deg,#FBFCFE 0%,#F2F5FA 55%,#ECF0F7 100%);
+  color:#0F2A5F; transition:opacity .5s ease,visibility .5s ease; }
+.cover--hide { opacity:0; visibility:hidden; }
+.cover:before { content:""; position:absolute; left:0; top:0; right:0; bottom:0;
+  background-image:linear-gradient(rgba(15,42,95,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(15,42,95,.045) 1px,transparent 1px);
+  background-size:48px 48px; }
+.cover:after { content:""; position:absolute; left:8%; top:0; bottom:0; width:1px; background:linear-gradient(180deg,transparent,rgba(37,99,235,.28),transparent); }
+.cover__deco--num { position:absolute; right:36px; bottom:-70px; font-size:300px; line-height:1; font-weight:800; color:rgba(37,99,235,.07); letter-spacing:-10px; user-select:none; }
+.cover__inner { position:relative; z-index:2; max-width:1080px; margin:0 auto; padding:0 48px; height:100%; display:flex; flex-direction:column; justify-content:center; }
+.cover__badge { display:inline-block; align-self:flex-start; font-size:12.5px; letter-spacing:3px; color:#2563EB; border:1px solid #B4CCF5; background:#EDF3FE; border-radius:20px; padding:6px 18px; margin-bottom:34px; font-weight:600; }
+.cover__title { font-size:50px; font-weight:800; letter-spacing:4px; line-height:1.25; color:#0F2A5F; }
+.cover__title .cover__line2 { display:block; font-size:28px; font-weight:600; letter-spacing:10px; color:#3B5B9B; margin-top:12px; }
+.cover__sub { font-size:14px; color:#8494B5; letter-spacing:2px; margin-top:14px; }
+.cover__meta { font-size:13px; color:#5A6B8C; margin-top:28px; padding-top:22px; border-top:1px solid #D5DEEC; }
+.cover__toc { display:flex; flex-wrap:wrap; gap:16px; margin-top:34px; }
+.cover__card { flex:1 1 21%; min-width:200px; background:#fff; border:1px solid #DDE4EE; border-radius:12px; padding:18px 20px; cursor:pointer; transition:all .25s; box-shadow:0 2px 10px rgba(15,23,42,.04); }
+.cover__card:hover { border-color:#2563EB; transform:translateY(-4px); box-shadow:0 14px 32px rgba(37,99,235,.16); }
+.cover__card-no { font-size:13px; font-weight:700; color:#2563EB; letter-spacing:2px; }
+.cover__card-name { font-size:14.5px; font-weight:700; margin-top:9px; line-height:1.5; letter-spacing:.5px; color:#1E293B; }
+.cover__card-cnt { font-size:11.5px; color:#94A3B8; margin-top:7px; }
+.cover__btn { align-self:flex-start; margin-top:42px; background:#0F2A5F; color:#fff; border:none; border-radius:26px; padding:14px 48px; font-size:15px; font-weight:800; letter-spacing:3px; cursor:pointer; box-shadow:0 8px 24px rgba(15,42,95,.28); transition:all .2s; }
+.cover__btn:hover { transform:translateY(-2px); background:#16337A; box-shadow:0 12px 32px rgba(15,42,95,.36); }
+@media (max-width:760px){ .cover__title{ font-size:34px;} .cover__inner{ padding:0 24px;} }
+
+
+html,body { font-family:"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif; background:#F7F8FA; color:#1F2329; font-size:14px; -webkit-font-smoothing:antialiased; }
+a { color:#2563EB; text-decoration:none; }
+a:hover { text-decoration:underline; }
+
+/* ===== 顶部 ===== */
+.topbar { background:#fff; color:#0F172A; padding:14px 32px; position:sticky; top:0; z-index:100; border-bottom:1px solid #E2E8F0; box-shadow:0 2px 12px rgba(15,23,42,.05); }
+.topbar-inner { max-width:1760px; margin:0 auto; }
+.tb-row1 { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:6px; }
+.tb-title { font-size:20px; font-weight:800; letter-spacing:1px; color:#0F2A5F; }
+.tb-sub { font-size:12px; color:#94A3B8; margin-left:14px; letter-spacing:1px; }
+.tb-meta { font-size:12px; color:#64748B; }
+.tb-meta .asof { background:#F1F5F9; border:1px solid #E2E8F0; border-radius:4px; padding:2px 11px; margin-left:12px; color:#475569; font-weight:600; }
+.tb-meta .admin-link { background:#2563EB; color:#fff; border:1px solid #2563EB; border-radius:16px; padding:4px 16px; margin-left:14px; font-size:12px; font-weight:700; transition:all .2s; }
+.tb-meta .admin-link:hover { background:#1D4ED8; border-color:#1D4ED8; text-decoration:none; }
+
+/* ===== 布局：左侧目录 + 右侧内容 ===== */
+.wrap { max-width:1760px; margin:0 auto; padding:0 32px 70px; }
+.dash-layout { display:flex; align-items:flex-start; gap:26px; }
+.sidebar { width:252px; flex:0 0 252px; position:sticky; top:96px; max-height:calc(100vh - 118px); overflow-y:auto; background:#fff; border:1px solid #EBEDF1; border-radius:14px; box-shadow:0 1px 2px rgba(16,24,40,.04),0 6px 24px rgba(16,24,40,.05); padding:4px 0 10px; }
+.main-col { flex:1 1 auto; min-width:0; }
+.side-chap { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:13px 20px 9px; cursor:pointer; border-top:1px solid #F1F4F8; transition:background .15s; }
+.side-chap:first-child { border-top:none; }
+.chap-cnt { font-size:10.5px; color:#A5B0C2; font-weight:700; flex:0 0 auto; letter-spacing:.5px; }
+.chap-no { font-size:10.5px; font-weight:800; color:#94A3B8; letter-spacing:2.5px; font-family:"SF Mono",Menlo,Consolas,monospace; }
+.chap-name { font-size:14px; font-weight:800; color:#0F2A5F; margin-top:3px; letter-spacing:.5px; }
+.side-chap:hover { background:#F7FAFF; }
+.side-chap:hover .chap-name { color:#2563EB; }
+.side-chap.on .chap-no { color:#F59E0B; }
+.side-chap.on .chap-name { color:#1D4ED8; }
+.side-group { font-size:10.5px; font-weight:700; color:#A5B0C2; letter-spacing:2px; padding:9px 20px 3px; border-top:1px dashed #EEF1F6; }
+.side-item { display:flex; align-items:baseline; gap:9px; padding:7px 20px; cursor:pointer; border-top:1px solid #F4F6FA; transition:background .15s; }
+.side-item .no { font-size:11px; font-weight:700; color:#9AA8BF; font-family:"SF Mono",Menlo,Consolas,monospace; flex:0 0 auto; }
+.side-item .nm { font-size:13px; color:#3D4A5F; line-height:1.5; }
+.side-item:hover { background:#F5F8FF; }
+.side-item:hover .nm { color:#2563EB; }
+.side-item.on { background:#EAF1FC; }
+.side-item.on .no { color:#F59E0B; font-weight:800; }
+.side-item.on .nm { color:#0F2A5F; font-weight:700; }
+@media (max-width:1100px){ .dash-layout{ flex-direction:column; } .sidebar{ position:static; width:100%; flex:none; max-height:none; } }
+
+/* ===== 项目切换按钮（Tab2） ===== */
+.proj-bar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.proj-subt { font-size:12px; font-weight:400; color:#94A3B8; margin-left:10px; letter-spacing:.3px; }
+#proj-anchor .sec-b { padding:14px 28px 16px; }
+.proj-bar-label { font-size:13px; font-weight:700; color:#64748B; letter-spacing:2px; margin-right:4px; }
+.proj-btn { padding:8px 22px; background:#fff; border:1px solid #D6DAE1; border-radius:20px; cursor:pointer; font-size:13.5px; color:#374151; user-select:none; transition:all .15s; }
+.proj-btn:hover { border-color:#2563EB; color:#2563EB; }
+.proj-btn.on { background:#2563EB; color:#fff; border-color:#2563EB; font-weight:700; box-shadow:0 3px 10px rgba(37,99,235,.3); }
+
+/* ===== 通用块 ===== */
+.sec { background:#fff; border-radius:14px; border:1px solid #EBEDF1; box-shadow:0 1px 2px rgba(16,24,40,.04),0 6px 24px rgba(16,24,40,.05); margin-bottom:26px; overflow:hidden; }
+.sec-h { padding:24px 30px 14px; border-bottom:none; position:relative; display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+.sec-h:after { content:""; position:absolute; left:30px; right:30px; bottom:0; height:1px; background:linear-gradient(90deg,#AFC6F2 0%,#D8E2F5 45%,#EBEFF7 75%,#F4F5F8 100%); }
+.sec-t { font-size:17px; font-weight:700; color:#16233C; letter-spacing:.4px; position:static; padding-left:0; }
+.sec-t:before { content:none; }
+.sec-no { display:inline-block; background:transparent; border:none; color:#2563EB; font-size:13px; font-weight:800; padding:0 11px 0 0; margin-right:11px; vertical-align:baseline; letter-spacing:1.5px; font-family:"SF Mono",Menlo,Consolas,monospace; position:relative; }
+.sec-no:after { content:""; position:absolute; right:0; top:3px; bottom:3px; width:1px; background:#CBD5E6; }
+.sec-asof { font-size:12px; color:#6B7280; background:#F5F7FA; border:1px solid #EBEDF1; padding:3px 12px; border-radius:20px; }
+.sec-b { padding:20px 28px 24px; }
+
+/* 说明文字 */
+.note { font-size:14px; line-height:1.95; color:#1F2329; }
+.note.bullets .nl { position:relative; }
+.sub-head { display:flex; align-items:baseline; gap:12px; padding:4px 4px 14px; margin-bottom:20px; border-bottom:1px solid #E8EAEF; }
+.sub-head-no { font-size:15px; font-weight:700; color:#F59E0B; letter-spacing:.5px; }
+.sub-head-name { font-size:22px; font-weight:700; color:#0F2A5F; letter-spacing:.5px; }
+.sub-head-chap { font-size:13px; color:#9aa4b5; }
+.note.kv { padding:15px 22px; background:linear-gradient(90deg,#F0F5FF,#F8FAFF); border:1px solid #DBEAFE; border-left:4px solid #2563EB; border-radius:0 10px 10px 0; font-weight:500; color:#111827; }
+.note.foot { font-size:12px; color:#6B7280; background:#FAFBFC; border:1px dashed #E2E5EA; border-radius:8px; padding:12px 16px; line-height:1.85; }
+
+/* ===== 表格（颜色忠实 PPT 原色） ===== */
+.tblwrap { overflow-x:auto; border:1px solid #E5E7EB; border-radius:10px; }
+table.dt { border-collapse:separate; border-spacing:0; width:100%; max-width:100%; font-size:13px; font-variant-numeric:tabular-nums; }
+/* 宽表自动紧凑：列多时压缩内边距与字号，列宽按内容自适应，避免一行一两个字 */
+table.dt.dt-compact { font-size:12px; table-layout:auto; }
+table.dt.dt-compact th, table.dt.dt-compact td { padding:7px 5px; line-height:1.5; }
+table.dt.dt-compact th { font-size:11px; line-height:1.45; letter-spacing:0; }
+/* 重点项目进展表：固定列宽，压缩“关键进展”列，缓解前四列拥挤 */
+table.dt.dt-projects { table-layout:fixed; }
+table.dt.dt-projects td:first-child { min-width:0; }
+/* Q4里程碑风险项目 / 商务-交付预估偏差：固定列宽，避免短字段一字一行 */
+table.dt.dt-q4risk, table.dt.dt-bias { table-layout:fixed; }
+table.dt.dt-q4risk td:first-child, table.dt.dt-bias td:first-child { min-width:0; }
+table.dt th { white-space:normal; }
+table.dt td:first-child { min-width:120px; }
+table.dt th, table.dt td { border-bottom:1px solid #E8EAEF; border-right:1px solid #E8EAEF; padding:9px 13px; vertical-align:middle; line-height:1.75; text-align:left; word-break:normal; overflow-wrap:break-word; }
+table.dt tr td:last-child, table.dt tr th:last-child { border-right:none; }
+table.dt tr:last-child td { border-bottom:none; }
+table.dt td { color:#1F2329; }
+table.dt tbody tr:hover td { background-color:#F8FAFD; }
+/* Tab1 美化模式：首行浅蓝渐变表头（深蓝粗字），数据区保留 PPT 原色标注 */
+table.dt-pretty tr:first-child th { background:linear-gradient(180deg,#EAF2FD,#DCE8FA); color:#0F2A5F; font-weight:700; letter-spacing:.4px; border-bottom:2px solid #A8C4EC; }
+table.dt-pretty tbody tr:hover td { background-color:#F3F7FE; }
+/* 项目明细列结构化样式 */
+.dtl-g { margin-bottom:8px; }
+.dtl-g:last-child { margin-bottom:0; }
+.dtl-tag { display:inline-block; background:#E3EDFD; color:#2563EB; font-size:11px; font-weight:700; border-radius:4px; padding:1px 8px; margin-bottom:4px; letter-spacing:.5px; }
+.dtl-i { font-size:12.5px; color:#3D4553; line-height:1.7; padding-left:11px; position:relative; }
+.dtl-i:before { content:""; position:absolute; left:0; top:8px; width:4px; height:4px; border-radius:50%; background:#B9C6DD; }
+
+
+/* ===== 合规总览 ===== */
+.comp-sum { display:flex; gap:10px; margin-bottom:18px; flex-wrap:wrap; }
+.comp-sumchip { font-size:12.5px; padding:6px 16px; border-radius:20px; font-weight:600; border:1px solid transparent; }
+.comp-grid { display:flex; flex-wrap:wrap; margin:-8px; }
+.comp-card { flex:0 0 32.5%; min-width:310px; margin:8px; border:1px solid #EBEDF1; border-radius:12px; overflow:hidden; background:#fff; transition:all .2s; }
+.comp-card:hover { box-shadow:0 8px 24px rgba(16,24,40,.1); transform:translateY(-2px); }
+.comp-ch { background:linear-gradient(135deg,#1D3A6B,#2E5494); color:#fff; padding:11px 16px; display:flex; justify-content:space-between; align-items:center; }
+.comp-cn { font-size:14.5px; font-weight:700; letter-spacing:.3px; }
+.comp-cn .cn-no { opacity:.45; margin-right:7px; font-size:11px; font-weight:400; }
+.comp-cc { font-size:11.5px; background:rgba(255,255,255,.14); padding:2px 9px; border-radius:10px; }
+.comp-cm { display:flex; font-size:11.5px; padding:7px 16px; background:#F8FAFC; border-bottom:1px solid #EEF0F4; color:#4B5563; }
+.comp-cm b { font-weight:700; }
+.comp-cm .hi { color:#DC2626; } .comp-cm .mi { color:#D97706; }
+.comp-role { padding:6px 16px; font-size:12px; color:#6B7280; border-bottom:1px solid #F0F1F4; background:#FBFCFD; }
+.comp-role b { color:#111827; }
+.comp-bd { padding:11px 16px 13px; display:flex; gap:16px; }
+.comp-col { flex:1; min-width:0; }
+.comp-col h5 { font-size:12px; margin-bottom:6px; letter-spacing:.5px; }
+.comp-col.h5r h5 { color:#DC2626; } .comp-col.h5g h5 { color:#059669; }
+.comp-col ul { list-style:none; }
+.comp-col li { font-size:12px; line-height:1.75; padding-left:12px; position:relative; color:#374151; }
+.comp-col.h5r li:before { content:"•"; position:absolute; left:0; color:#DC2626; }
+.comp-col.h5g li:before { content:"•"; position:absolute; left:0; color:#059669; }
+
+.stage-tabs { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+.stage-tab { padding:7px 16px; background:#fff; border:1px solid #D6DAE1; border-radius:6px; cursor:pointer; font-size:13px; color:#374151; user-select:none; transition:all .15s; }
+.stage-tab:hover { border-color:#2563EB; color:#2563EB; }
+.stage-tab.on { background:#0F2A5F; border-color:#0F2A5F; color:#fff; font-weight:600; }
+
+/* ===== AI 专项 ===== */
+.ai-intro { font-size:14px; line-height:1.95; color:#1F2329; padding:14px 20px; background:#F8FAFC; border-left:4px solid #2563EB; border-radius:0 8px 8px 0; margin-bottom:20px; }
+.quad-grid { display:flex; flex-wrap:wrap; margin:-9px; }
+.quad-card { flex:1 1 46%; min-width:360px; margin:9px; border:1px solid #EBEDF1; border-radius:12px; overflow:hidden; background:#fff; }
+.quad-lead { flex-basis:100%; font-size:13px; color:#4A5265; line-height:1.85; margin:0 0 2px; padding-bottom:10px; border-bottom:1px dashed #E8EAEF; }
+.quad-h { background:linear-gradient(135deg,#1D3A6B,#2E5494); color:#fff; padding:10px 18px; font-size:14.5px; font-weight:700; letter-spacing:.3px; }
+.quad-h .qno { background:#2563EB; border-radius:4px; font-size:11px; padding:2px 8px; margin-right:9px; font-weight:600; }
+.quad-b { padding:15px 18px; display:flex; flex-wrap:wrap; gap:14px 18px; }
+.quad-txt { flex:1.1; min-width:0; }
+.quad-imgs { flex:1; min-width:0; display:flex; flex-direction:column; gap:8px; }
+.quad-imgs img { width:100%; border:1px solid #EBEDF1; border-radius:8px; display:block; }
+.quad-txt li { font-size:12.8px; line-height:1.8; list-style:none; padding-left:15px; position:relative; color:#374151; margin-bottom:5px; }
+.quad-txt li:before { content:"▪"; position:absolute; left:0; color:#2563EB; }
+
+/* Skill 卡片 */
+.skill-card { border:1px solid #EBEDF1; border-radius:14px; overflow:hidden; margin-bottom:24px; background:#fff; }
+.skill-h { background:linear-gradient(135deg,#1D3A6B,#2E5494); color:#fff; padding:13px 22px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+.skill-title { font-size:16px; font-weight:700; letter-spacing:.3px; }
+.skill-title .sno { background:rgba(255,255,255,.14); border-radius:4px; padding:2px 9px; font-size:12px; margin-right:11px; }
+.skill-demo-btn { background:#2563EB; color:#fff; border:none; border-radius:18px; padding:7px 20px; font-size:13px; font-weight:700; cursor:pointer; box-shadow:0 3px 10px rgba(37,99,235,.35); transition:all .15s; }
+.skill-demo-btn:hover { background:#1D4ED8; }
+.skill-b { padding:18px 22px; }
+.skill-ability { font-size:13.5px; line-height:1.85; color:#374151; background:#F8FAFC; border-radius:8px; padding:12px 16px; margin-bottom:16px; border-left:3px solid #2563EB; }
+.skill-media { display:flex; gap:16px; flex-wrap:wrap; }
+.skill-gif { flex:2; min-width:300px; text-align:center; }
+.skill-gif img { max-width:100%; border:1px solid #EBEDF1; border-radius:10px; box-shadow:0 4px 16px rgba(16,24,40,.08); }
+.skill-gif .cap { font-size:11.5px; color:#9CA3AF; margin-top:7px; }
+.skill-thumbs { flex:1; min-width:180px; display:flex; flex-direction:column; gap:8px; }
+.skill-thumbs img { width:100%; border:1px solid #EBEDF1; border-radius:8px; display:block; }
+.skill-demo-frame { margin-top:16px; display:none; }
+.skill-demo-frame.show { display:block; }
+.skill-demo-frame iframe { width:100%; height:640px; border:1px solid #D6DAE1; border-radius:10px; background:#fff; }
+.demo-note { font-size:12px; color:#9CA3AF; margin-top:7px; }
+
+/* 磐石 */
+.panshi-b { display:flex; gap:20px; flex-wrap:wrap; }
+.panshi-l { flex:1.3; min-width:300px; }
+.panshi-r { flex:1; min-width:260px; }
+.panshi-r img { width:100%; border:1px solid #EBEDF1; border-radius:10px; }
+.blk-h { font-size:13.5px; font-weight:700; color:#111827; margin:12px 0 7px; }
+.blk-h.first { margin-top:0; }
+
+/* DFI */
+.dfi-cards { display:flex; flex-wrap:wrap; margin:-9px; }
+.dfi-card { flex:0 0 32.5%; min-width:310px; margin:9px; border:1px solid #EBEDF1; border-radius:12px; overflow:hidden; background:#fff; }
+.dfi-h { padding:11px 16px; background:#F3F4F6; border-bottom:1px solid #E5E7EB; font-size:14px; font-weight:700; color:#111827; }
+.dfi-h .dno { display:inline-block; background:#2563EB; color:#fff; border-radius:4px; font-size:11px; padding:2px 8px; margin-right:9px; vertical-align:1px; }
+.dfi-b { padding:13px 16px; }
+.dfi-p, .dfi-g { font-size:12.5px; line-height:1.75; margin-bottom:9px; border-radius:8px; padding:9px 12px; }
+.dfi-p { color:#92400E; background:#FFFBEB; }
+.dfi-p b { color:#B45309; }
+.dfi-g { color:#065F46; background:#ECFDF5; }
+.dfi-g b { color:#047857; }
+.dfi-imgs { display:flex; gap:8px; flex-wrap:wrap; margin-top:9px; }
+.dfi-imgs img { width:100%; max-width:260px; border:1px solid #EBEDF1; border-radius:8px; }
+
+/* FILA / 小程序 */
+.duo { display:flex; gap:22px; flex-wrap:wrap; }
+.duo-txt { flex:1; min-width:300px; }
+.duo-img { flex:1.2; min-width:300px; display:flex; flex-direction:column; gap:12px; }
+.duo-img img { width:100%; border:1px solid #EBEDF1; border-radius:10px; }
+.pain-list, .gain-list { list-style:none; margin:4px 0 14px; }
+.pain-list li, .gain-list li { font-size:13px; line-height:1.85; padding-left:18px; position:relative; }
+.pain-list li:before { content:"✕"; position:absolute; left:0; color:#DC2626; font-weight:700; font-size:11px; top:3px; }
+.gain-list li:before { content:"✓"; position:absolute; left:0; color:#059669; font-weight:700; }
+
+/* 媒体组 */
+.media-row { display:flex; gap:16px; flex-wrap:wrap; }
+.media-row .m-item { flex:1; min-width:260px; max-width:540px; }
+.media-row img { width:100%; border:1px solid #EBEDF1; border-radius:10px; display:block; }
+.media-row .cap { font-size:11.5px; color:#9CA3AF; margin-top:6px; text-align:center; }
+
+.admin-entry { position:fixed; right:20px; bottom:20px; z-index:99; }
+.admin-entry a { display:inline-block; background:rgba(15,42,95,.88); color:#fff; font-size:12px; padding:9px 16px; border-radius:20px; box-shadow:0 4px 14px rgba(0,0,0,.3); }
+.admin-entry a:hover { background:#0F2A5F; text-decoration:none; }
+
+.fade { animation:fade .3s ease; }
+@keyframes fade { from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;} }
+@media print { .topbar{position:static;} .admin-entry{display:none;} }
+</style>
+</head>
+<body>
+
+<div class="topbar" id="topbar">
+  <div class="topbar-inner">
+    <div class="tb-row1">
+      <div><span class="tb-title" id="tbTitle"></span><span class="tb-sub" id="tbSub"></span></div>
+      <div class="tb-meta"><span id="tbDate"></span><span id="tbReporter"></span><span class="asof" id="tbAsOf"></span></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="dash-layout">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="main-col"><div id="content"></div></div>
+  </div>
+</div>
+
+<script>
+/* ================= ES5 渲染引擎 ================= */
+var state = { tab: 0, sub: 0, cust: null, stage: 0, proj: {} };
+
+function el(id) { return document.getElementById(id); }
+function esc(s) {
+    s = String(s == null ? "" : s);
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function getData() {
+    try {
+        if (window.localStorage && localStorage.getItem && localStorage.getItem("DASH_OVERRIDE")) {
+            var ov = JSON.parse(localStorage.getItem("DASH_OVERRIDE"));
+            if (ov && ov.tabs && ov.tabs.length) return ov;
+        }
+    } catch (e) {}
+    return window.DASH_DATA;
+}
+
+/* ---------- 表格渲染 ---------- */
+function renderCellText(cell) {
+    if (cell.segs && cell.segs.length) {
+        var h = "", i, s;
+        for (i = 0; i < cell.segs.length; i++) {
+            s = cell.segs[i];
+            h += '<span' + (s.c ? ' style="color:#' + s.c + (s.b ? ";font-weight:700" : "") + '"' : (s.b ? ' style="font-weight:700"' : "")) + '>' + esc(s.t).replace(/\n/g, "<br>") + "</span>";
+        }
+        return h;
+    }
+    return esc(cell.t).replace(/\n/g, "<br>");
+}
+
+var SCHEME_COLORS = { "scheme:accent1": "4472C4", "scheme:accent2": "ED7D31", "scheme:accent3": "A5A5A5", "scheme:accent4": "FFC000" };
+/* 项目明细列结构化渲染：月份 chip + 分号分条 */
+function renderDetailItems(body) {
+    var h = "", j, items = body.split(/[；;]/), it;
+    for (j = 0; j < items.length; j++) {
+        it = items[j].replace(/^\s+|\s+$/g, "");
+        if (it) h += '<div class="dtl-i">' + esc(it) + '</div>';
+    }
+    return h;
+}
+function renderDetailCell(t) {
+    var s = String(t || "");
+    if (!s) return "";
+    /* 手动扫描月份标记（前一位是数字/连字符的匹配跳过：避免 10月 被切成 1 + 0月） */
+    var re = /(1-10月已完成未上报|\d{1,2}月)\s*[:：]/g;
+    var marks = [], m;
+    while ((m = re.exec(s)) !== null) {
+        if (m.index > 0 && /[0-9\-]/.test(s.charAt(m.index - 1))) continue;
+        marks.push({ start: m.index, end: m.index + m[0].length, label: m[1] });
+        re.lastIndex = m.index + m[0].length;
+    }
+    if (!marks.length) return '<div class="dtl-g">' + renderDetailItems(s) + '</div>';
+    var h = "", i;
+    if (marks[0].start > 0) h += '<div class="dtl-g">' + renderDetailItems(s.substring(0, marks[0].start)) + '</div>';
+    for (i = 0; i < marks.length; i++) {
+        h += '<div class="dtl-g"><span class="dtl-tag">' + esc(marks[i].label) + '</span>' +
+             renderDetailItems(s.substring(marks[i].end, i + 1 < marks.length ? marks[i + 1].start : s.length)) + '</div>';
+    }
+    return h;
+}
+var DARK_HEAD_BG = { "2F5597": 1, "2f5597": 1, "4472C4": 1, "scheme:accent1": 1 };
+function renderTable(tbl, pretty, rows, detailCol) {
+    /* pretty=true（Tab1 概览类）：首行统一浅蓝表头，其余保留 PPT 原色标注；
+       Tab2/Tab3：首行及深蓝系背景（表头/节标题行）统一 #2F5597 深蓝底白字；
+       Tab4：颜色完全按 PPT 原色输出；
+       rows: 只渲染指定行号（Tab2 客户拆分视图）；detailCol: 结构化明细列号 */
+    var isT23 = state.tab === 1 || state.tab === 2;
+    var compact = tbl.ncols >= 14; /* 宽表紧凑模式：防横向截断 */
+    /* 重点项目进展表（5列）：压缩“关键进展”列，缓解前四列拥挤 */
+    var isProj = tbl.ncols === 5 && tbl.cells["0,4"] && /关键进展和重要事项同步/.test(String(tbl.cells["0,4"].t || ""));
+    /* Q4里程碑风险项目（11列）：缓解短字段一字一行 */
+    var isQ4Risk = tbl.ncols === 11 && tbl.cells["0,0"] && /序号/.test(String(tbl.cells["0,0"].t || ""));
+    /* 商务/交付预估偏差（10列）：缓解中心/销售/PM等短字段一字一行 */
+    var isBias = tbl.ncols === 10 && tbl.cells["0,9"] && /PM反馈情况/.test(String(tbl.cells["0,9"].t || ""));
+    var cls = "dt" + (pretty ? " dt-pretty" : "") + (compact ? " dt-compact" : "") +
+              (isProj ? " dt-projects" : "") + (isQ4Risk ? " dt-q4risk" : "") + (isBias ? " dt-bias" : "");
+    var cg = "";
+    if (isProj) cg = '<colgroup><col style="width:5%"><col style="width:10%"><col style="width:14%"><col style="width:16%"><col style="width:55%"></colgroup>';
+    else if (isQ4Risk) cg = '<colgroup><col style="width:4%"><col style="width:6%"><col style="width:6%"><col style="width:11%"><col style="width:6%"><col style="width:6%"><col style="width:13%"><col style="width:9%"><col style="width:6%"><col style="width:12%"><col style="width:21%"></colgroup>';
+    else if (isBias) cg = '<colgroup><col style="width:12%"><col style="width:10%"><col style="width:6%"><col style="width:7%"><col style="width:6%"><col style="width:6%"><col style="width:9%"><col style="width:9%"><col style="width:8%"><col style="width:27%"></colgroup>';
+    var h = '<div class="tblwrap"><table class="' + cls + '">' + cg + "<tbody>";
+    var r, c, key, cell, rs, cs, style, head, tag, darkHead;
+    for (r = 0; r < tbl.nrows; r++) {
+        if (rows && rows.indexOf(r) < 0) continue;
+        head = pretty && r === 0;
+        h += "<tr>";
+        for (c = 0; c < tbl.ncols; c++) {
+            key = r + "," + c;
+            cell = tbl.cells[key];
+            if (!cell) continue; /* 被合并覆盖 */
+            rs = cell.rs || 1; cs = cell.cs || 1;
+            /* Tab2/Tab3 表头统一深蓝白字：首行 或 PPT 深蓝系背景（表头/节标题行） */
+            darkHead = !head && isT23 && (r === 0 || (cell.bg && (DARK_HEAD_BG[cell.bg] || (SCHEME_COLORS[cell.bg] && DARK_HEAD_BG[SCHEME_COLORS[cell.bg]]))));
+            style = "";
+            if (darkHead) {
+                style = "background:#2F5597;color:#FFFFFF;font-weight:700;";
+            } else if (!head) {
+                if (cell.bg) style += "background:#" + (SCHEME_COLORS[cell.bg] || cell.bg) + ";";
+                if (cell.c) style += "color:#" + cell.c + ";";
+                if (cell.b) style += "font-weight:700;";
+            }
+            tag = (head || (darkHead && r === 0)) ? "th" : "td";
+            /* 数字/短数值不换行，避免被列宽硬断成多行；文本单元格保持自动换行 */
+            var txt = String(cell.t || "");
+            var attr = "";
+            var isNum = !head && !darkHead && /^[0-9,.%\-\/\s]+$/.test(txt.trim()) && txt.trim().length > 0;
+            if (isNum && txt.indexOf("\n") < 0 && txt.length <= 16) attr = "white-space:nowrap;" + style;
+            else attr = style;
+            h += "<" + tag + (rs > 1 ? ' rowspan="' + rs + '"' : "") + (cs > 1 ? ' colspan="' + cs + '"' : "") +
+                 (attr ? ' style="' + attr + '"' : "") + ">";
+            if (detailCol >= 0 && c === detailCol && !head && !darkHead) h += renderDetailCell(cell.t);
+            else if (head || darkHead) h += esc(txt).replace(/\n/g, "<br>");
+            else h += renderCellText(cell);
+            h += "</" + tag + ">";
+        }
+        h += "</tr>";
+    }
+    h += "</tbody></table></div>";
+    return h;
+}
+
+/* ---------- note ---------- */
+function renderSegs(segs) {
+    var h = "", i, s, st;
+    for (i = 0; i < segs.length; i++) {
+        s = segs[i];
+        st = "";
+        if (s.c) st += "color:#" + s.c + ";";
+        if (s.b) st += "font-weight:700;";
+        h += st ? '<span style="' + st + '">' + esc(s.t) + "</span>" : esc(s.t);
+    }
+    return h;
+}
+/* 卡片字段富文本：_rich[key] 与当前文字一致才用（后台改字后自动降级纯文本） */
+function rseg(d, key, fallback) {
+    if (d && d._rich && d._rich[key] && d._rich[key].length) {
+        var plain = "";
+        for (var ri = 0; ri < d._rich[key].length; ri++) plain += d._rich[key][ri].t;
+        if (plain.replace(/\s/g, "") === String(fallback == null ? "" : fallback).replace(/\s/g, "")) return renderSegs(d._rich[key]);
+    }
+    return esc(fallback);
+}
+function renderRichLine(b, i, fallback) {
+    if (b.rich && b.rich[i] && b.rich[i].length) return renderSegs(b.rich[i]);
+    return esc(fallback);
+}
+function renderIntro(d) {
+    return d.introRich ? renderSegs(d.introRich) : esc(d.intro || "");
+}
+function renderNote(b) {
+    var lines = String(b.text || "").split("\n"), h = "", i;
+    if (b.style === "bullets") {
+        h = '<div class="note bullets">';
+        for (i = 0; i < lines.length; i++) if (lines[i].replace(/\s/g, "")) h += '<div class="nl">' + renderRichLine(b, i, lines[i]) + "</div>";
+        h += "</div>";
+    } else if (b.style === "kv") {
+        h = '<div class="note kv">';
+        for (i = 0; i < lines.length; i++) h += (i ? "<br>" : "") + renderRichLine(b, i, lines[i]);
+        h += "</div>";
+    } else if (b.style === "foot") {
+        h = '<div class="note foot">' + esc(b.text).replace(/\n/g, "<br>") + "</div>";
+    } else {
+        h = '<div class="note">' + esc(b.text).replace(/\n/g, "<br>") + "</div>";
+    }
+    return h;
+}
+
+/* ---------- 通用块 ---------- */
+function renderBlock(b, idx) {
+    var h = "";
+    if (b.type === "note") {
+        h = '<div class="sec-b">' + renderNote(b) + "</div>";
+    } else if (b.type === "table") {
+        var dcol = (/交付概览/.test(b.title || "")) ? b.table.ncols - 1 : -1;
+        h = '<div class="sec-h"><div class="sec-t"><span class="sec-no">' + (state.tab + 1) + "." + (state.sub + 1) + "</span>" + esc(b.title || "") + '</div>' +
+            (b.asOf ? '<span class="sec-asof">' + esc(D.meta.asOf) + "</span>" : "") + "</div>" +
+            '<div class="sec-b">' + renderTable(b.table, state.tab === 0, null, dcol) + "</div>";
+    } else if (b.type === "media") {
+        h = '<div class="sec-b"><div class="media-row">';
+        for (var i = 0; i < b.items.length; i++) {
+            h += '<div class="m-item"><img src="' + b.items[i].src + '" alt="">' +
+                 (b.items[i].cap ? '<div class="cap">' + esc(b.items[i].cap) + "</div>" : "") + "</div>";
+        }
+        h += "</div></div>";
+    }
+    return '<div class="sec fade">' + h + "</div>";
+}
+
+/* ---------- Tab3 战略客户 ---------- */
+function renderTab3(tab) {
+    var h = "", g, gi, cust, t;
+    if (state.cust === null) { state.cust = tab.groups[0].customers[0].id; }
+    for (gi = 0; gi < tab.groups.length; gi++) {
+        g = tab.groups[gi];
+        for (var cj = 0; cj < g.customers.length; cj++) {
+            cust = g.customers[cj];
+            if (cust.id !== state.cust) continue;
+            for (t = 0; t < cust.tables.length; t++) {
+                /* 模板规则：客户标题只保留「中心-客户名」，去掉（客户动态 · …）等后缀 */
+                var ct = String(cust.tables[t].title || "").replace(/（[^）]*）/g, "").trim();
+                h += '<div class="sec fade"><div class="sec-h"><div class="sec-t">' + esc(ct) + '</div><span class="sec-asof">' + esc(D.meta.asOf) + "</span></div>" +
+                     '<div class="sec-b">' + renderTable(cust.tables[t].table) + "</div></div>";
+            }
+        }
+    }
+    return h;
+}
+function switchCust(id) { state.cust = id; renderSidebar(); renderContent(); }
+
+/* ---------- 合规总览 ---------- */
+function renderCompOverview(b) {
+    var h = "", s, i;
+    h += '<div class="sec-h"><div class="sec-t">' + esc(b.title) + '</div><span class="sec-asof">' + esc(b.note) + "</span></div>";
+    h += '<div class="sec-b"><div class="comp-sum">' +
+         '<span class="comp-sumchip" style="background:#FEF2F2;color:#DC2626;border-color:#FECACA;">高风险 59 项</span>' +
+         '<span class="comp-sumchip" style="background:#FFFBEB;color:#B45309;border-color:#FDE68A;">中风险 20 项</span>' +
+         '<span class="comp-sumchip" style="background:#EFF4FF;color:#1D4ED8;border-color:#BFDBFE;">9 大环节 · 79 项检查</span></div><div class="comp-grid">';
+    for (i = 0; i < b.stages.length; i++) {
+        s = b.stages[i];
+        h += '<div class="comp-card"><div class="comp-ch"><div class="comp-cn"><span class="cn-no">' + esc(s.n) + "</span>" + esc(s.name) + '</div><div class="comp-cc">' + esc(s.count) + "</div></div>" +
+             '<div class="comp-cm"><b>' + esc(s.hm) + "</b>｜<span>主责</span>&nbsp;<b style=\"color:#111827\">" + esc(s.role) + "</b></div>" +
+             '<div class="comp-bd"><div class="comp-col h5r"><h5>▲ 重点风险</h5><ul>';
+        for (var ri = 0; ri < s.risks.length; ri++) h += "<li>" + rseg(b, "s" + i + ".r" + ri, s.risks[ri]) + "</li>";
+        h += '</ul></div><div class="comp-col h5g"><h5>◆ 关键防范</h5><ul>';
+        for (var gi2 = 0; gi2 < s.guards.length; gi2++) h += "<li>" + rseg(b, "s" + i + ".g" + gi2, s.guards[gi2]) + "</li>";
+        h += "</ul></div></div></div>";
+    }
+    h += "</div></div>";
+    return '<div class="sec fade">' + h + "</div>";
+}
+
+/* ---------- 合规明细 ---------- */
+function renderCompDetail(b) {
+    var h = "", item;
+    h += '<div class="stage-tabs">';
+    for (var i = 0; i < b.list.length; i++) {
+        h += '<div class="stage-tab' + (i === state.stage ? " on" : "") + '" onclick="switchStage(' + i + ')">' + esc(b.list[i].name) + "</div>";
+    }
+    h += "</div>";
+    item = b.list[state.stage] || b.list[0];
+    h += '<div class="sec fade"><div class="sec-h"><div class="sec-t">' + esc(item.title) + "</div></div>" +
+         '<div class="sec-b">' + renderTable(item.table) + "</div></div>";
+    return h;
+}
+function switchStage(i) { state.stage = i; renderContent(); }
+
+/* ---------- AI 四象限 ---------- */
+function renderAiQuad(b) {
+    var d = b.data, h = "";
+    h += '<div class="sec fade"><div class="sec-b"><div class="ai-intro">' + renderIntro(d) + "</div>" +
+         '<div class="comp-sum"><span class="comp-sumchip" style="background:#EFF4FF;color:#2563EB;">平台基建</span><span style="align-self:center;color:#9aa4b5;">→</span><span class="comp-sumchip" style="background:#ECFDF5;color:#047857;">场景沉淀</span><span style="align-self:center;color:#9aa4b5;">→</span><span class="comp-sumchip" style="background:#FFFBEB;color:#B45309;">团队赋能</span><span style="align-self:center;color:#9aa4b5;">→</span><span class="comp-sumchip" style="background:#F5F3FF;color:#7C3AED;">资产复用</span></div>' +
+         '<div class="quad-grid">';
+    for (var i = 0; i < d.cards.length; i++) {
+        var c = d.cards[i];
+        h += '<div class="quad-card"><div class="quad-h"><span class="qno">' + esc(c.no) + "</span>" + esc(c.title) + '</div><div class="quad-b">' + (c.lead ? '<p class="quad-lead">' + rseg(d, "c" + i + ".lead", c.lead) + "</p>" : "") + '<div class="quad-txt"><ul>';
+        for (var li = 0; li < c.lines.length; li++) h += "<li>" + rseg(d, "c" + i + ".l" + li, c.lines[li]) + "</li>";
+        h += '</ul></div><div class="quad-imgs">';
+        for (var mi = 0; mi < c.media.length; mi++) h += '<img src="' + c.media[mi] + '" alt="">';
+        h += "</div></div></div>";
+    }
+    h += "</div></div></div>";
+    return h;
+}
+
+/* ---------- Skill 卡片 ---------- */
+function renderSkills(b) {
+    var d = b.data, h = "";
+    h += '<div class="sec fade"><div class="sec-b"><div class="ai-intro">' + renderIntro(d) + "</div>";
+    for (var i = 0; i < d.cards.length; i++) {
+        var c = d.cards[i];
+        h += '<div class="skill-card"><div class="skill-h"><div class="skill-title"><span class="sno">' + esc(c.no) + "</span>" + esc(c.title) + "</div>" +
+             (c.demo ? '<button class="skill-demo-btn" onclick="toggleDemo(\'demo' + i + '\',this)">▶ 页内打开演示 Demo</button>' : "") + "</div>" +
+             '<div class="skill-b"><div class="skill-ability"><b>核心能力：</b>' + rseg(d, "c" + i + ".ability", c.ability) + "</div>" +
+             '<div class="skill-media"><div class="skill-gif"><img src="' + c.gif + '" alt="Skill 使用演示"><div class="cap">Skill 使用演示（动图）</div></div>';
+        if (c.thumbs && c.thumbs.length) {
+            h += '<div class="skill-thumbs">';
+            for (var ti = 0; ti < c.thumbs.length; ti++) h += '<img src="' + c.thumbs[ti] + '" alt="">';
+            h += "</div>";
+        }
+        h += "</div>";
+        if (c.demo) {
+            h += '<div class="skill-demo-frame" id="demo' + i + '"><iframe src="' + c.demo + '" frameborder="0"></iframe><div class="demo-note">演示页已内嵌打开（无需跳转）｜<a href="' + c.demo + '" target="_blank">在新窗口打开 ↗</a></div></div>';
+        }
+        h += "</div></div>";
+    }
+    h += "</div></div>";
+    return h;
+}
+function toggleDemo(id, btn) {
+    var f = el(id);
+    if (f.className.indexOf("show") >= 0) { f.className = "skill-demo-frame"; btn.innerHTML = "▶ 页内打开演示 Demo"; }
+    else { f.className = "skill-demo-frame show"; btn.innerHTML = "✕ 收起演示"; }
+}
+
+/* ---------- 磐石 ---------- */
+function renderPanshi(b) {
+    var d = b.data, h = "";
+    h += '<div class="sec fade"><div class="sec-b"><div class="ai-intro">' + renderIntro(d) + "</div>" +
+         '<div class="panshi-b"><div class="panshi-l"><div class="blk-h first">核心能力</div><ul class="gain-list">';
+    for (var i = 0; i < d.abilities.length; i++) h += "<li>" + rseg(d, "ab" + i, d.abilities[i]) + "</li>";
+    h += '</ul><div class="blk-h">后续具体规划</div><ul class="pain-list">';
+    for (var j = 0; j < d.plans.length; j++) h += "<li>" + rseg(d, "pl" + j, d.plans[j]) + "</li>";
+    h += '</ul></div><div class="panshi-r">';
+    for (var m = 0; m < d.media.length; m++) h += '<img src="' + d.media[m] + '" alt="成果参考"><div class="cap" style="text-align:center;font-size:11.5px;color:#8a919f;margin-top:-4px;margin-bottom:8px;">成果参考</div>';
+    h += "</div></div></div></div>";
+    return h;
+}
+
+/* ---------- DFI ---------- */
+function renderDfi(b) {
+    var d = b.data, h = "";
+    h += '<div class="sec fade"><div class="sec-b"><div class="ai-intro">' + rseg(d, "bg", d.bg) + "<br>" + rseg(d, "pm", d.pm) + "</div>" +
+         '<div class="dfi-cards">';
+    for (var i = 0; i < d.cards.length; i++) {
+        var c = d.cards[i];
+        h += '<div class="dfi-card"><div class="dfi-h"><span class="dno">' + esc(c.no) + "</span>" + esc(c.title) + '</div><div class="dfi-b">' +
+             '<div class="dfi-p"><b style="color:#2972F4">痛点</b><br>' + rseg(d, "c" + i + ".pain", c.pain) + "</div>" +
+             '<div class="dfi-g"><b style="color:#2972F4">AI应用成果</b><br>' + rseg(d, "c" + i + ".gain", c.gain) + "</div>" +
+             '<div class="dfi-imgs">';
+        for (var m = 0; m < c.media.length; m++) h += '<img src="' + c.media[m] + '" alt="">';
+        h += "</div></div></div>";
+    }
+    h += "</div></div></div>";
+    return h;
+}
+
+/* ---------- FILA / 小程序 ---------- */
+function renderDuo(b, kind) {
+    var d = b.data, h = "";
+    h += '<div class="sec fade"><div class="sec-b"><div class="ai-intro">' + rseg(d, "bg", d.bg) + "<br>" + (d.pm ? rseg(d, "pm", d.pm) : "") + "</div>" +
+         '<div class="duo"><div class="duo-txt">';
+    if (kind === "fila") {
+        h += '<div class="blk-h first">痛点</div><ul class="pain-list">';
+        for (var i = 0; i < d.pains.length; i++) h += "<li>" + rseg(d, "p" + i, d.pains[i]) + "</li>";
+        h += '</ul><div class="blk-h">AI应用成果</div><ul class="gain-list">';
+        for (var j = 0; j < d.gains.length; j++) h += "<li>" + rseg(d, "g" + j, d.gains[j]) + "</li>";
+        h += "</ul>";
+    } else {
+        h += '<div class="blk-h first">AI应用成果</div><ul class="gain-list">';
+        for (var a = 0; a < d.gains.length; a++) h += "<li>" + rseg(d, "g" + a, d.gains[a]) + "</li>";
+        h += '</ul><div class="blk-h">业务价值</div><ul class="gain-list">';
+        for (var v = 0; v < d.values.length; v++) h += "<li>" + rseg(d, "v" + v, d.values[v]) + "</li>";
+        h += "</ul>";
+    }
+    h += '</div><div class="duo-img">';
+    for (var m = 0; m < d.media.length; m++) h += '<img src="' + d.media[m] + '" alt="">';
+    h += "</div></div></div></div>";
+    return h;
+}
+
+/* ---------- 主渲染 ---------- */
+var D = null;
+function renderSidebar() {
+    var h = "", i, j, t, g, k, c, cn, cnt;
+    var bar = el("sidebar");
+    try { var th = el("topbar").offsetHeight || 64; bar.style.top = (th + 22) + "px"; bar.style.maxHeight = "calc(100vh - " + (th + 40) + "px)"; } catch (e) {}
+    for (i = 0; i < D.tabs.length; i++) {
+        t = D.tabs[i];
+        cnt = t.id === "t3" && t.groups ? countCust(t) + " 家客户" : (t.subs ? t.subs.length + " 节" : "");
+        h += '<div class="side-chap' + (i === state.tab ? " on" : "") + '" onclick="switchTab(' + i + ')">' +
+             '<div><div class="chap-no">0' + (i + 1) + '</div><div class="chap-name">' + esc(t.name) + '</div></div>' +
+             (cnt ? '<span class="chap-cnt">' + cnt + '</span>' : "") + '</div>';
+        if (i !== state.tab) continue; /* 手风琴：仅当前章节展开条目 */
+        if (t.id === "t3" && t.groups) {
+            cn = 0;
+            for (j = 0; j < t.groups.length; j++) {
+                g = t.groups[j];
+                h += '<div class="side-group">' + esc(g.name) + '</div>';
+                for (k = 0; k < g.customers.length; k++) {
+                    c = g.customers[k];
+                    cn++;
+                    h += '<div class="side-item' + (c.id === state.cust ? " on" : "") + '" onclick="switchCust(\'' + c.id + '\')">' +
+                         '<span class="no">3.' + cn + '</span><span class="nm">' + esc(c.name) + '</span></div>';
+                }
+            }
+        } else if (t.subs) {
+            for (j = 0; j < t.subs.length; j++) {
+                h += '<div class="side-item' + (j === state.sub ? " on" : "") + '" onclick="switchSub(' + j + ')">' +
+                     '<span class="no">' + (i + 1) + '.' + (j + 1) + '</span><span class="nm">' + esc(t.subs[j].name) + '</span></div>';
+            }
+        }
+    }
+    bar.innerHTML = h;
+    /* 选中项滚进侧边栏可视区 */
+    try {
+        if (bar.querySelector) {
+            var on = bar.querySelector(".side-item.on");
+            if (on && on.offsetTop > bar.clientHeight - 40) bar.scrollTop = Math.max(0, on.offsetTop - 60);
+        }
+    } catch (e) {}
+}
+/* ---------- Tab2 项目切换 ---------- */
+function projRows(b) {
+    /* 每个客户行 = 一个独立项目视图（蜜雪、口味王分开） */
+    var rows = [], rr, c2, nm;
+    for (rr = 1; rr < b.table.nrows; rr++) {
+        c2 = b.table.cells[rr + ",0"];
+        if (!c2 || !c2.t) continue;
+        nm = c2.t.split("\n")[0].replace(/（PM.*$/, "").replace(/\(PM.*$/, "").replace(/\s+$/, "").replace(/^\s+/, "");
+        if (nm && !/客户|分类|序号/.test(nm)) rows.push({ name: nm, row: rr });
+    }
+    return rows.length ? rows : [{ name: b.title || "项目", row: 1 }];
+}
+function switchProj(i) { state.proj[state.tab + "_" + state.sub] = i; state.projScroll = true; renderContent(); }
+function renderTab2Projects(sub) {
+    var base = [], projs = [], i, k, b, key, h = "", cur, pr;
+    for (i = 0; i < sub.blocks.length; i++) {
+        b = sub.blocks[i];
+        if (b.type === "table" && /重点项目/.test(b.title || "")) {
+            pr = projRows(b);
+            for (k = 0; k < pr.length; k++) projs.push({ name: pr[k].name, block: b, row: pr[k].row });
+        }
+        else base.push(b);
+    }
+    if (!projs.length) return null;
+    key = state.tab + "_" + state.sub;
+    if (!(key in state.proj) || state.proj[key] >= projs.length) state.proj[key] = 0;
+    for (i = 0; i < base.length; i++) h += renderBlock(base[i], i);
+    h += '<div class="sec fade" id="proj-anchor"><div class="sec-b"><div class="proj-bar"><span class="proj-bar-label">重点项目</span>';
+    for (i = 0; i < projs.length; i++) {
+        h += '<div class="proj-btn' + (i === state.proj[key] ? " on" : "") + '" onclick="switchProj(' + i + ')">' + esc(projs[i].name) + "</div>";
+    }
+    h += "</div></div></div>";
+    cur = projs[state.proj[key]];
+    h += '<div class="sec fade"><div class="sec-h"><div class="sec-t"><span class="sec-no">' + (state.tab + 1) + "." + (state.sub + 1) + "." + (state.proj[key] + 1) + "</span>" + esc(cur.name) + "</div></div>" +
+         '<div class="sec-b">' + renderTable(cur.block.table, false, [0, cur.row]) + "</div></div>";
+    return h;
+}
+
+function renderSubHead() {
+    /* 内容区顶部标题：编号 + 小节名 + 所属章节（与侧边导航联动） */
+    var tab = D.tabs[state.tab], no = "", name = "";
+    if (tab.id === "t3" && tab.groups) {
+        var cn = 0;
+        for (var j = 0; j < tab.groups.length; j++) {
+            for (var k = 0; k < tab.groups[j].customers.length; k++) {
+                cn++;
+                if (tab.groups[j].customers[k].id === state.cust) {
+                    no = "3." + cn;
+                    name = tab.groups[j].customers[k].name;
+                }
+            }
+        }
+    } else if (tab.subs && tab.subs.length) {
+        no = (state.tab + 1) + "." + (state.sub + 1);
+        name = tab.subs[state.sub].name;
+    }
+    if (!no) return "";
+    return '<div class="sub-head"><span class="sub-head-no">' + no + '</span>' +
+           '<span class="sub-head-name">' + esc(name) + '</span>' +
+           '<span class="sub-head-chap">' + esc(tab.name) + '</span></div>';
+}
+function renderContent() {
+    var tab = D.tabs[state.tab], h = "", i, b;
+    if (tab.id === "t3") {
+        h = renderSubHead() + renderTab3(tab);
+    } else if (tab.id === "t2") {
+        var t2h = renderTab2Projects(tab.subs[state.sub]);
+        if (t2h !== null) {
+            el("content").innerHTML = renderSubHead() + t2h;
+            try {
+                if (state.projScroll) {
+                    /* 项目切换：只定位到按钮组区域，不回整页顶部 */
+                    var pa = document.getElementById("proj-anchor"), top = 0, pe = pa;
+                    while (pe) { top += pe.offsetTop || 0; pe = pe.offsetParent; }
+                    window.scrollTo(0, Math.max(0, top - 90));
+                } else window.scrollTo(0, 0);
+            } catch (e) {}
+            state.projScroll = false;
+            return;
+        }
+        h = "";
+    } else {
+        if (!tab.subs || !tab.subs.length) { el("content").innerHTML = ""; return; }
+        if (state.sub >= tab.subs.length) state.sub = 0;
+        var sub = tab.subs[state.sub];
+        h = renderSubHead();
+        for (i = 0; i < sub.blocks.length; i++) {
+            b = sub.blocks[i];
+            if (b.type === "compOverview") h += renderCompOverview(b);
+            else if (b.type === "compDetail") h += renderCompDetail(b);
+            else if (b.type === "aiQuad") h += renderAiQuad(b);
+            else if (b.type === "skills") h += renderSkills(b);
+            else if (b.type === "panshi") h += renderPanshi(b);
+            else if (b.type === "dfi") h += renderDfi(b);
+            else if (b.type === "fila") h += renderDuo(b, "fila");
+            else if (b.type === "miniapp") h += renderDuo(b, "miniapp");
+            else h += renderBlock(b, i);
+        }
+    }
+    el("content").innerHTML = h;
+    try { window.scrollTo(0, 0); } catch (e) {}
+}
+function switchTab(i) { state.tab = i; state.sub = 0; state.stage = 0; renderSidebar(); renderContent(); }
+function switchSub(i) { state.sub = i; renderSidebar(); renderContent(); }
+function countCust(tab) {
+    var n = 0, g;
+    for (g = 0; g < tab.groups.length; g++) n += tab.groups[g].customers.length;
+    return n;
+}
+
+function init() {
+    D = getData();
+    if (!D || !D.tabs) { el("content").innerHTML = '<div class="sec"><div class="sec-b" style="color:#d93025;">数据文件 data.js 加载失败，请检查文件是否与本页面在同一目录。</div></div>'; return; }
+    el("tbTitle").innerHTML = esc(D.meta.title);
+    el("tbSub").innerHTML = esc(D.meta.subtitle || "");
+    el("tbDate").innerHTML = esc(D.meta.date || "");
+    el("tbReporter").innerHTML = D.meta.reporter ? ("｜汇报人：" + esc(D.meta.reporter)) : "";
+    el("tbAsOf").innerHTML = esc(D.meta.asOf || "");
+    renderSidebar();
+    renderContent();
+}
+if (window.attachEvent) { window.attachEvent("onload", init); } else { window.addEventListener("load", init, false); }
+
+/* ---------- 服务模式：保存后自动刷新（轮询 data.js 版本） ---------- */
+var DASH_MT = null;
+function watchServer() {
+    try {
+        var xhr = new XMLHttpRequest();
+        xhr.open("GET", "/api/mtime?t=" + new Date().getTime(), true);
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState !== 4 || xhr.status !== 200) return;
+            try {
+                var r = JSON.parse(xhr.responseText);
+                if (DASH_MT === null) {
+                    DASH_MT = r.mtime;
+                    /* 服务在线：以 data.js 为唯一数据源，清掉历史本地覆盖 */
+                    try {
+                        if (window.localStorage && localStorage.getItem && localStorage.getItem("DASH_OVERRIDE")) {
+                            localStorage.removeItem("DASH_OVERRIDE");
+                            location.reload();
+                        }
+                    } catch (e) {}
+                } else if (r.mtime !== DASH_MT) {
+                    location.reload(); /* 后台保存了新数据，自动刷新 */
+                }
+            } catch (e) {}
+        };
+        xhr.onerror = function () {};
+        xhr.send(null);
+    } catch (e) {}
+}
+watchServer(); /* 立即建立基线，避免保存动作落在首个轮询前被当成基线 */
+setInterval(watchServer, 2500);
+</script>
+</body>
+</html>
